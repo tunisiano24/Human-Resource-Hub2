@@ -4,18 +4,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Settings, Shield, Database, Bell, Globe, UserCheck, Lock } from "lucide-react";
+import { Settings, Shield, Database, Bell, Globe, UserCheck, Lock, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useState } from "react";
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const [permissionsOpen, setPermissionsOpen] = useState(false);
 
   const handleMaintenance = (action: string) => {
     toast({
       title: "عملية صيانة",
       description: `تم بدء عملية: ${action}`,
     });
+  };
+
+  const savePermissions = () => {
+    toast({
+      title: "تم الحفظ",
+      description: "تم تحديث مصفوفة الصلاحيات بنجاح.",
+    });
+    setPermissionsOpen(false);
   };
 
   return (
@@ -91,7 +102,40 @@ export default function SettingsPage() {
                 </TableRow>
               </TableBody>
             </Table>
-            <Button variant="outline" className="w-full mt-4">تعديل مصفوفة الصلاحيات</Button>
+            
+            <Dialog open={permissionsOpen} onOpenChange={setPermissionsOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="w-full mt-4">تعديل مصفوفة الصلاحيات</Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px] text-right" dir="rtl">
+                <DialogHeader>
+                  <DialogTitle className="text-right">تعديل الأذونات</DialogTitle>
+                  <DialogDescription className="text-right">قم بتعديل صلاحيات الوصول لكل دور وظيفي.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-6 py-4">
+                  {["مدير نظام", "مدير قسم", "موظف"].map((role) => (
+                    <div key={role} className="space-y-3 p-4 rounded-xl border bg-muted/30">
+                      <p className="font-bold text-primary">{role}</p>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label>إدارة الموظفين</Label>
+                          <Switch defaultChecked={role === "مدير نظام"} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label>الموافقة على الإجازات</Label>
+                          <Switch defaultChecked={role !== "موظف"} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Label>إعدادات النظام</Label>
+                          <Switch defaultChecked={role === "مدير نظام"} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <Button className="w-full" onClick={savePermissions}>حفظ التغييرات</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           </CardContent>
         </Card>
 
