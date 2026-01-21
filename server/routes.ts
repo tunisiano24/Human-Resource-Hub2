@@ -1,16 +1,182 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { setupAuth } from "./replit_integrations/auth";
 import { storage } from "./storage";
+import { api } from "@shared/routes";
+import { z } from "zod";
+import { registerAuthRoutes } from "./replit_integrations/auth";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Auth setup
+  await setupAuth(app);
+  registerAuthRoutes(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Departments
+  app.get(api.departments.list.path, async (req, res) => {
+    const departments = await storage.getDepartments();
+    res.json(departments);
+  });
+
+  app.get(api.departments.get.path, async (req, res) => {
+    const department = await storage.getDepartment(Number(req.params.id));
+    if (!department) return res.status(404).json({ message: "Department not found" });
+    res.json(department);
+  });
+
+  app.post(api.departments.create.path, async (req, res) => {
+    try {
+      const input = api.departments.create.input.parse(req.body);
+      const department = await storage.createDepartment(input);
+      res.status(201).json(department);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.put(api.departments.update.path, async (req, res) => {
+    try {
+      const input = api.departments.update.input.parse(req.body);
+      const updated = await storage.updateDepartment(Number(req.params.id), input);
+      if (!updated) return res.status(404).json({ message: "Department not found" });
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.delete(api.departments.delete.path, async (req, res) => {
+    await storage.deleteDepartment(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  // Employees
+  app.get(api.employees.list.path, async (req, res) => {
+    const params = api.employees.list.input?.parse(req.query);
+    const employees = await storage.getEmployees(params);
+    res.json(employees);
+  });
+
+  app.get(api.employees.get.path, async (req, res) => {
+    const employee = await storage.getEmployee(Number(req.params.id));
+    if (!employee) return res.status(404).json({ message: "Employee not found" });
+    res.json(employee);
+  });
+
+  app.post(api.employees.create.path, async (req, res) => {
+    try {
+      const input = api.employees.create.input.parse(req.body);
+      const employee = await storage.createEmployee(input);
+      res.status(201).json(employee);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.put(api.employees.update.path, async (req, res) => {
+    try {
+      const input = api.employees.update.input.parse(req.body);
+      const updated = await storage.updateEmployee(Number(req.params.id), input);
+      if (!updated) return res.status(404).json({ message: "Employee not found" });
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.delete(api.employees.delete.path, async (req, res) => {
+    await storage.deleteEmployee(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  // Leaves
+  app.get(api.leaves.list.path, async (req, res) => {
+    const params = api.leaves.list.input?.parse(req.query);
+    const leaves = await storage.getLeaves(params);
+    res.json(leaves);
+  });
+
+  app.post(api.leaves.create.path, async (req, res) => {
+    try {
+      const input = api.leaves.create.input.parse(req.body);
+      const leave = await storage.createLeave(input);
+      res.status(201).json(leave);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.put(api.leaves.update.path, async (req, res) => {
+    try {
+      const input = api.leaves.update.input.parse(req.body);
+      const updated = await storage.updateLeave(Number(req.params.id), input);
+      if (!updated) return res.status(404).json({ message: "Leave not found" });
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  // Seeding
+  if ((await storage.getDepartments()).length === 0) {
+    const dep = await storage.createDepartment({ name: "Engineering" });
+    const emp = await storage.createEmployee({
+      firstName: "John",
+      lastName: "Doe",
+      email: "john@example.com",
+      jobTitle: "Software Engineer",
+      departmentId: dep.id,
+      startDate: new Date(),
+      isActive: true,
+      phone: "555-0123"
+    });
+    await storage.createLeave({
+      employeeId: emp.id,
+      type: "vacation",
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 86400000 * 5),
+      reason: "Summer vacation",
+      status: "pending"
+    });
+  }
 
   return httpServer;
 }

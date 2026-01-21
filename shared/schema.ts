@@ -1,18 +1,80 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+export * from "./models/auth";
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
+import { users } from "./models/auth";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const departments = pgTable("departments", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  managerId: integer("manager_id"),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const employees = pgTable("employees", {
+  id: serial("id").primaryKey(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  jobTitle: text("job_title").notNull(),
+  departmentId: integer("department_id"),
+  startDate: timestamp("start_date").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  // Optional link to system user for login capability
+  userId: text("user_id"), 
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const leaves = pgTable("leaves", {
+  id: serial("id").primaryKey(),
+  employeeId: integer("employee_id").notNull(),
+  type: text("type").notNull(), // sick, vacation, personal, other
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  reason: text("reason").notNull(),
+  status: text("status").default("pending").notNull(), // pending, approved, rejected
+  managerComment: text("manager_comment"),
+});
+
+// Relations
+export const departmentsRelations = relations(departments, ({ one, many }) => ({
+  manager: one(employees, {
+    fields: [departments.managerId],
+    references: [employees.id],
+  }),
+  employees: many(employees),
+}));
+
+export const employeesRelations = relations(employees, ({ one, many }) => ({
+  department: one(departments, {
+    fields: [employees.departmentId],
+    references: [departments.id],
+  }),
+  user: one(users, {
+    fields: [employees.userId],
+    references: [users.id],
+  }),
+  leaves: many(leaves),
+}));
+
+export const leavesRelations = relations(leaves, ({ one }) => ({
+  employee: one(employees, {
+    fields: [leaves.employeeId],
+    references: [employees.id],
+  }),
+}));
+
+// Schemas
+export const insertDepartmentSchema = createInsertSchema(departments).omit({ id: true });
+export const insertEmployeeSchema = createInsertSchema(employees).omit({ id: true });
+export const insertLeaveSchema = createInsertSchema(leaves).omit({ id: true });
+
+// Types
+export type Department = typeof departments.$inferSelect;
+export type InsertDepartment = z.infer<typeof insertDepartmentSchema>;
+
+export type Employee = typeof employees.$inferSelect;
+export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
+
+export type Leave = typeof leaves.$inferSelect;
+export type InsertLeave = z.infer<typeof insertLeaveSchema>;
