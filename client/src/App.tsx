@@ -11,6 +11,7 @@ import Dashboard from "@/pages/dashboard";
 import Employees from "@/pages/employees";
 import Departments from "@/pages/departments";
 import Leaves from "@/pages/leaves";
+import SettingsPage from "@/pages/settings";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, isLoading } = useAuth();
@@ -47,6 +48,9 @@ function Router() {
       </Route>
       <Route path="/leaves">
         <ProtectedRoute component={Leaves} />
+      </Route>
+      <Route path="/settings">
+        <ProtectedRoute component={SettingsPage} />
       </Route>
 
       <Route component={NotFound} />

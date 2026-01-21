@@ -36,6 +36,16 @@ export const leaves = pgTable("leaves", {
   managerComment: text("manager_comment"),
 });
 
+export const systemSettings = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  orgName: text("org_name").default("NexHR").notNull(),
+  adminEmail: text("admin_email").default("admin@nexhr.com").notNull(),
+  maintenanceMode: boolean("maintenance_mode").default(false).notNull(),
+  darkModeAuto: boolean("dark_mode_auto").default(false).notNull(),
+  twoFactorEnforced: boolean("two_factor_enforced").default(false).notNull(),
+  activityLogging: boolean("activity_logging").default(true).notNull(),
+});
+
 // Relations
 export const departmentsRelations = relations(departments, ({ one, many }) => ({
   manager: one(employees, {
@@ -68,6 +78,7 @@ export const leavesRelations = relations(leaves, ({ one }) => ({
 export const insertDepartmentSchema = createInsertSchema(departments).omit({ id: true });
 export const insertEmployeeSchema = createInsertSchema(employees).omit({ id: true });
 export const insertLeaveSchema = createInsertSchema(leaves).omit({ id: true });
+export const insertSystemSettingsSchema = createInsertSchema(systemSettings).omit({ id: true });
 
 // Types
 export type Department = typeof departments.$inferSelect;
@@ -78,3 +89,6 @@ export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
 
 export type Leave = typeof leaves.$inferSelect;
 export type InsertLeave = z.infer<typeof insertLeaveSchema>;
+
+export type SystemSettings = typeof systemSettings.$inferSelect;
+export type InsertSystemSettings = z.infer<typeof insertSystemSettingsSchema>;

@@ -19,6 +19,7 @@ const navItems = [
   { label: "الموظفون", href: "/employees", icon: Users },
   { label: "الأقسام", href: "/departments", icon: Building2 },
   { label: "الإجازات", href: "/leaves", icon: CalendarRange },
+  { label: "الإعدادات", href: "/settings", icon: Settings },
 ];
 
 export function Sidebar() {
