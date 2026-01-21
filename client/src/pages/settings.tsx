@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Settings, Shield, Database, Bell, Globe } from "lucide-react";
+import { Settings, Shield, Database, Bell, Globe, UserCheck, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -20,11 +21,12 @@ export default function SettingsPage() {
   return (
     <Layout>
       <div className="flex flex-col gap-1 text-right">
-        <h1 className="text-3xl font-bold font-display tracking-tight text-foreground">الإعدادات والصيانة</h1>
-        <p className="text-muted-foreground">إدارة إعدادات النظام وعمليات الصيانة الدورية.</p>
+        <h1 className="text-3xl font-bold font-display tracking-tight text-foreground">الإعدادات والنظام</h1>
+        <p className="text-muted-foreground">إدارة إعدادات المؤسسة، الصيانة، وصلاحيات الوصول.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-right" dir="rtl">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 text-right" dir="rtl">
+        {/* Organization Settings */}
         <Card className="shadow-lg border-none bg-white/80 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center gap-4 space-y-0">
             <div className="p-2 bg-primary/10 rounded-lg text-primary">
@@ -51,6 +53,49 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
+        {/* Permissions Management */}
+        <Card className="shadow-lg border-none bg-white/80 backdrop-blur-sm">
+          <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+            <div className="p-2 bg-blue-500/10 rounded-lg text-blue-600">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div className="flex-1">
+              <CardTitle>إدارة الصلاحيات</CardTitle>
+              <CardDescription>تحديد أذونات الأدوار الوظيفية</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-right">الدور</TableHead>
+                  <TableHead className="text-right">إدارة الموظفين</TableHead>
+                  <TableHead className="text-right">الموافقة على الإجازات</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="font-medium">مدير نظام</TableCell>
+                  <TableCell><UserCheck className="w-4 h-4 text-emerald-500" /></TableCell>
+                  <TableCell><UserCheck className="w-4 h-4 text-emerald-500" /></TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">مدير قسم</TableCell>
+                  <TableCell className="text-muted-foreground">-</TableCell>
+                  <TableCell><UserCheck className="w-4 h-4 text-emerald-500" /></TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">موظف</TableCell>
+                  <TableCell className="text-muted-foreground">-</TableCell>
+                  <TableCell className="text-muted-foreground">-</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+            <Button variant="outline" className="w-full mt-4">تعديل مصفوفة الصلاحيات</Button>
+          </CardContent>
+        </Card>
+
+        {/* Security Settings */}
         <Card className="shadow-lg border-none bg-white/80 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center gap-4 space-y-0">
             <div className="p-2 bg-amber-500/10 rounded-lg text-amber-600">
@@ -74,7 +119,8 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <Card className="shadow-lg border-none bg-red-50/50 backdrop-blur-sm md:col-span-2 border border-red-100">
+        {/* Maintenance Tools */}
+        <Card className="shadow-lg border-none bg-red-50/50 backdrop-blur-sm lg:col-span-2 border border-red-100">
           <CardHeader className="flex flex-row items-center gap-4 space-y-0">
             <div className="p-2 bg-red-500/10 rounded-lg text-red-600">
               <Database className="w-5 h-5" />

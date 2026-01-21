@@ -21,6 +21,7 @@ export const employees = pgTable("employees", {
   departmentId: integer("department_id"),
   startDate: timestamp("start_date").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
+  role: text("role").default("employee").notNull(), // admin, manager, employee
   // Optional link to system user for login capability
   userId: text("user_id"), 
 });
