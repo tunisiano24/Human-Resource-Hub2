@@ -29,38 +29,38 @@ export default function Login() {
             <span className="font-display font-bold text-2xl tracking-tight">NexHR</span>
           </div>
           
-          <h1 className="font-display font-bold text-6xl leading-tight mb-6">
-            Manage your workforce with elegance.
+          <h1 className="font-display font-bold text-6xl leading-tight mb-6 text-right">
+            أدِر القوى العاملة لديك بأناقة.
           </h1>
-          <p className="text-primary-foreground/80 text-xl max-w-md">
-            The all-in-one platform for modern HR management. Streamline operations, empower employees, and drive growth.
+          <p className="text-primary-foreground/80 text-xl max-w-md text-right ml-auto">
+            المنصة المتكاملة لإدارة الموارد البشرية الحديثة. قم بتبسيط العمليات، وتمكين الموظفين، وتعزيز النمو.
           </p>
         </div>
 
-        <div className="relative z-10 text-sm opacity-60">
-          © 2024 NexHR Inc. All rights reserved.
+        <div className="relative z-10 text-sm opacity-60 text-right">
+          © 2024 NexHR Inc. جميع الحقوق محفوظة.
         </div>
       </div>
 
       {/* Right Panel - Login */}
       <div className="flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-md space-y-8">
-          <div className="text-center lg:text-left">
-            <h2 className="font-display font-bold text-3xl tracking-tight text-foreground">Welcome back</h2>
-            <p className="mt-2 text-muted-foreground">Sign in to your dashboard to continue.</p>
+          <div className="text-center lg:text-right">
+            <h2 className="font-display font-bold text-3xl tracking-tight text-foreground">مرحباً بعودتك</h2>
+            <p className="mt-2 text-muted-foreground">قم بتسجيل الدخول إلى لوحة التحكم للمتابعة.</p>
           </div>
 
-          <div className="bg-card p-8 rounded-2xl shadow-xl shadow-black/5 border border-border/50">
+          <div className="bg-card p-8 rounded-2xl shadow-xl shadow-black/5 border border-border/50 text-right">
             <Button 
-              className="w-full h-12 text-lg font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all" 
+              className="w-full h-12 text-lg font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all flex-row-reverse" 
               onClick={() => window.location.href = "/api/login"}
             >
-              Sign In with Replit
-              <ArrowRight className="ml-2 w-5 h-5" />
+              تسجيل الدخول باستخدام Replit
+              <ArrowRight className="mr-2 w-5 h-5 rotate-180" />
             </Button>
             
             <p className="mt-6 text-center text-xs text-muted-foreground">
-              By signing in, you agree to our Terms of Service and Privacy Policy.
+              بتسجيل الدخول، فإنك توافق على شروط الخدمة وسياسة الخصوصية الخاصة بنا.
             </p>
           </div>
         </div>

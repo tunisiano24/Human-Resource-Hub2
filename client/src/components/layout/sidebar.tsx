@@ -15,10 +15,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState } from "react";
 
 const navItems = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
-  { label: "Employees", href: "/employees", icon: Users },
-  { label: "Departments", href: "/departments", icon: Building2 },
-  { label: "Leaves", href: "/leaves", icon: CalendarRange },
+  { label: "لوحة التحكم", href: "/", icon: LayoutDashboard },
+  { label: "الموظفون", href: "/employees", icon: Users },
+  { label: "الأقسام", href: "/departments", icon: Building2 },
+  { label: "الإجازات", href: "/leaves", icon: CalendarRange },
 ];
 
 export function Sidebar() {
@@ -27,13 +27,13 @@ export function Sidebar() {
   const [open, setOpen] = useState(false);
 
   const NavContent = () => (
-    <div className="flex flex-col h-full bg-card/50 backdrop-blur-xl">
+    <div className="flex flex-col h-full bg-card/50 backdrop-blur-xl text-right">
       <div className="p-6 border-b border-border/10">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 justify-end">
+          <span className="font-display font-bold text-xl tracking-tight">NexHR</span>
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
             <span className="font-bold text-white">HR</span>
           </div>
-          <span className="font-display font-bold text-xl tracking-tight">NexHR</span>
         </div>
       </div>
 
@@ -45,14 +45,14 @@ export function Sidebar() {
               <div
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer group",
+                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer group justify-end",
                   isActive
                     ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                 )}
               >
-                <item.icon className={cn("w-5 h-5", isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary transition-colors")} />
                 <span>{item.label}</span>
+                <item.icon className={cn("w-5 h-5", isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary transition-colors")} />
               </div>
             </Link>
           );
@@ -60,14 +60,8 @@ export function Sidebar() {
       </div>
 
       <div className="p-4 border-t border-border/10">
-        <div className="bg-secondary/30 rounded-2xl p-4 flex items-center gap-3 mb-3">
-          <Avatar className="h-10 w-10 border-2 border-background shadow-sm">
-            <AvatarImage src={user?.profileImageUrl} />
-            <AvatarFallback className="bg-primary/10 text-primary">
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
+        <div className="bg-secondary/30 rounded-2xl p-4 flex items-center gap-3 mb-3 justify-end">
+          <div className="flex-1 min-w-0 text-right">
             <p className="text-sm font-semibold truncate">
               {user?.firstName} {user?.lastName}
             </p>
@@ -75,14 +69,20 @@ export function Sidebar() {
               {user?.email}
             </p>
           </div>
+          <Avatar className="h-10 w-10 border-2 border-background shadow-sm">
+            <AvatarImage src={user?.profileImageUrl} />
+            <AvatarFallback className="bg-primary/10 text-primary">
+              {user?.firstName?.[0]}{user?.lastName?.[0]}
+            </AvatarFallback>
+          </Avatar>
         </div>
         <Button
           variant="ghost"
-          className="w-full justify-start text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+          className="w-full justify-end text-muted-foreground hover:text-destructive hover:bg-destructive/10"
           onClick={() => logout()}
         >
-          <LogOut className="w-4 h-4 mr-2" />
-          Sign Out
+          تسجيل الخروج
+          <LogOut className="w-4 h-4 ml-2" />
         </Button>
       </div>
     </div>
@@ -93,17 +93,17 @@ export function Sidebar() {
       {/* Mobile Trigger */}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="lg:hidden fixed top-4 left-4 z-50">
+          <Button variant="ghost" size="icon" className="lg:hidden fixed top-4 right-4 z-50">
             <Menu className="w-6 h-6" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="p-0 w-80 border-r-0">
+        <SheetContent side="right" className="p-0 w-80 border-l-0">
           <NavContent />
         </SheetContent>
       </Sheet>
 
       {/* Desktop Sidebar */}
-      <div className="hidden lg:flex flex-col w-72 fixed inset-y-0 left-0 border-r border-border/50 bg-background/50 backdrop-blur-xl z-30">
+      <div className="hidden lg:flex flex-col w-72 fixed inset-y-0 right-0 border-l border-border/50 bg-background/50 backdrop-blur-xl z-30">
         <NavContent />
       </div>
     </>

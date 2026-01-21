@@ -34,25 +34,25 @@ export default function Departments() {
 
   return (
     <Layout>
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold font-display">Departments</h1>
-          <p className="text-muted-foreground">Manage organization structure.</p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-right flex-row-reverse">
+        <div className="text-right">
+          <h1 className="text-3xl font-bold font-display">الأقسام</h1>
+          <p className="text-muted-foreground">إدارة هيكل المؤسسة.</p>
         </div>
         <DepartmentDialog />
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-border/50 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-border/50 overflow-hidden text-right">
         {isLoading ? (
           <div className="p-12 flex justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
         ) : (
-          <Table>
+          <Table dir="rtl">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead>Department Name</TableHead>
-                <TableHead>Manager</TableHead>
-                <TableHead>Employees</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-right">اسم القسم</TableHead>
+                <TableHead className="text-right">المدير</TableHead>
+                <TableHead className="text-right">الموظفون</TableHead>
+                <TableHead className="text-left">الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -62,29 +62,29 @@ export default function Departments() {
                 
                 return (
                   <TableRow key={dept.id} className="group hover:bg-muted/30 transition-colors">
-                    <TableCell>
-                      <div className="flex items-center gap-3">
+                    <TableCell className="text-right">
+                      <div className="flex items-center gap-3 justify-end">
+                        <span className="font-medium">{dept.name}</span>
                         <div className="p-2 bg-primary/10 rounded-lg text-primary">
                           <Building2 className="w-4 h-4" />
                         </div>
-                        <span className="font-medium">{dept.name}</span>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-right">
                       {manager ? (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 justify-end">
+                          <span>{manager.firstName} {manager.lastName}</span>
                           <div className="w-6 h-6 rounded-full bg-secondary flex items-center justify-center text-xs font-medium">
                             {manager.firstName[0]}{manager.lastName[0]}
                           </div>
-                          <span>{manager.firstName} {manager.lastName}</span>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground italic">No manager assigned</span>
+                        <span className="text-muted-foreground italic">لا يوجد مدير معين</span>
                       )}
                     </TableCell>
-                    <TableCell>{employeeCount} members</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <TableCell className="text-right">{employeeCount} موظف</TableCell>
+                    <TableCell className="text-left">
+                      <div className="flex justify-start gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <DepartmentDialog department={dept} />
                         <Button 
                           variant="ghost" 
@@ -103,7 +103,7 @@ export default function Departments() {
               {departments?.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-12 text-muted-foreground">
-                    No departments found.
+                    لا توجد أقسام.
                   </TableCell>
                 </TableRow>
               )}
@@ -137,15 +137,15 @@ function DepartmentDialog({ department }: { department?: any }) {
     try {
       if (department) {
         await updateDepartment.mutateAsync({ id: department.id, ...data });
-        toast({ title: "Success", description: "Department updated successfully" });
+        toast({ title: "تم بنجاح", description: "تم تحديث القسم بنجاح" });
       } else {
         await createDepartment.mutateAsync(data);
-        toast({ title: "Success", description: "Department created successfully" });
+        toast({ title: "تم بنجاح", description: "تم إنشاء القسم بنجاح" });
       }
       setOpen(false);
       form.reset();
     } catch (error) {
-      toast({ title: "Error", description: "Failed to save department", variant: "destructive" });
+      toast({ title: "خطأ", description: "فشل في حفظ القسم", variant: "destructive" });
     }
   };
 
@@ -160,32 +160,32 @@ function DepartmentDialog({ department }: { department?: any }) {
           </Button>
         ) : (
           <Button className="shadow-lg shadow-primary/25">
-            <Plus className="w-4 h-4 mr-2" />
-            Add Department
+            <Plus className="w-4 h-4 ml-2" />
+            إضافة قسم
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px] text-right" dir="rtl">
         <DialogHeader>
-          <DialogTitle>{department ? "Edit Department" : "Add New Department"}</DialogTitle>
+          <DialogTitle className="text-right">{department ? "تعديل القسم" : "إضافة قسم جديد"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Department Name</Label>
-            <Input id="name" {...form.register("name")} />
+            <Label htmlFor="name">اسم القسم</Label>
+            <Input id="name" {...form.register("name")} className="text-right" />
             {form.formState.errors.name && <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="manager">Department Manager</Label>
+            <Label htmlFor="manager">مدير القسم</Label>
             <Select 
               onValueChange={(val) => form.setValue("managerId", parseInt(val))}
               defaultValue={department?.managerId?.toString()}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Select manager (optional)" />
+              <SelectTrigger className="text-right">
+                <SelectValue placeholder="اختر المدير (اختياري)" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent dir="rtl">
                 {employees?.map((emp) => (
                   <SelectItem key={emp.id} value={emp.id.toString()}>
                     {emp.firstName} {emp.lastName}
@@ -195,10 +195,10 @@ function DepartmentDialog({ department }: { department?: any }) {
             </Select>
           </div>
 
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-start pt-4">
             <Button type="submit" disabled={isPending}>
-              {isPending ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
-              {department ? "Save Changes" : "Create Department"}
+              {isPending ? <Loader2 className="animate-spin ml-2 h-4 w-4" /> : null}
+              {department ? "حفظ التغييرات" : "إنشاء قسم"}
             </Button>
           </div>
         </form>

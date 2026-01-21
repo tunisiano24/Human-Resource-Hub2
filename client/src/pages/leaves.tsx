@@ -35,46 +35,58 @@ export default function Leaves() {
 
   return (
     <Layout>
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold font-display">Leave Requests</h1>
-          <p className="text-muted-foreground">Manage time off requests.</p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-right flex-row-reverse">
+        <div className="text-right">
+          <h1 className="text-3xl font-bold font-display">طلبات الإجازة</h1>
+          <p className="text-muted-foreground">إدارة طلبات وقت الفراغ.</p>
         </div>
         <LeaveRequestDialog />
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-border/50 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-border/50 overflow-hidden text-right">
         {isLoading ? (
           <div className="p-12 flex justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
         ) : (
-          <Table>
+          <Table dir="rtl">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead>Employee</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Dates</TableHead>
-                <TableHead>Reason</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-right">الموظف</TableHead>
+                <TableHead className="text-right">النوع</TableHead>
+                <TableHead className="text-right">التواريخ</TableHead>
+                <TableHead className="text-right">السبب</TableHead>
+                <TableHead className="text-right">الحالة</TableHead>
+                <TableHead className="text-left">الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {leaves?.map((leave) => {
                 const employee = employees?.find(e => e.id === leave.employeeId);
+                const typeMap: Record<string, string> = {
+                  vacation: "إجازة",
+                  sick: "مرضية",
+                  personal: "شخصية",
+                  other: "أخرى"
+                };
+                const statusMap: Record<string, string> = {
+                  pending: "معلق",
+                  approved: "مقبول",
+                  rejected: "مرفوض"
+                };
+
                 return (
                   <TableRow key={leave.id} className="hover:bg-muted/30">
-                    <TableCell>
+                    <TableCell className="text-right">
                       <div className="font-medium">{employee?.firstName} {employee?.lastName}</div>
                       <div className="text-xs text-muted-foreground">{employee?.jobTitle}</div>
                     </TableCell>
-                    <TableCell className="capitalize">{leave.type}</TableCell>
-                    <TableCell>
+                    <TableCell className="text-right">{typeMap[leave.type] || leave.type}</TableCell>
+                    <TableCell className="text-right">
                       <div className="flex flex-col text-sm">
                         <span>{format(new Date(leave.startDate), "MMM d")} - {format(new Date(leave.endDate), "MMM d, yyyy")}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-xs truncate text-muted-foreground">{leave.reason}</TableCell>
-                    <TableCell>
+                    <TableCell className="max-w-xs truncate text-muted-foreground text-right">{leave.reason}</TableCell>
+                    <TableCell className="text-right">
                       <Badge 
                         variant="outline" 
                         className={
@@ -83,12 +95,12 @@ export default function Leaves() {
                           "bg-amber-100 text-amber-700 border-amber-200"
                         }
                       >
-                        {leave.status}
+                        {statusMap[leave.status] || leave.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-left">
                       {leave.status === 'pending' && (
-                        <div className="flex justify-end gap-2">
+                        <div className="flex justify-start gap-2">
                           <Button 
                             size="sm" 
                             variant="ghost" 
@@ -116,7 +128,7 @@ export default function Leaves() {
               {leaves?.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
-                    No leave requests found.
+                    لا توجد طلبات إجازة.
                   </TableCell>
                 </TableRow>
               )}
@@ -152,11 +164,11 @@ function LeaveRequestDialog() {
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     try {
       await createLeave.mutateAsync(data);
-      toast({ title: "Success", description: "Leave request submitted successfully" });
+      toast({ title: "تم بنجاح", description: "تم تقديم طلب الإجازة بنجاح" });
       setOpen(false);
       form.reset();
     } catch (error) {
-      toast({ title: "Error", description: "Failed to submit request", variant: "destructive" });
+      toast({ title: "خطأ", description: "فشل في تقديم الطلب", variant: "destructive" });
     }
   };
 
@@ -164,24 +176,24 @@ function LeaveRequestDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="shadow-lg shadow-primary/25">
-          <Plus className="w-4 h-4 mr-2" />
-          New Request
+          <Plus className="w-4 h-4 ml-2" />
+          طلب جديد
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] text-right" dir="rtl">
         <DialogHeader>
-          <DialogTitle>New Leave Request</DialogTitle>
+          <DialogTitle className="text-right">طلب إجازة جديد</DialogTitle>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="employee">Employee</Label>
+            <Label htmlFor="employee">الموظف</Label>
             <Select 
               onValueChange={(val) => form.setValue("employeeId", parseInt(val))}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Select employee" />
+              <SelectTrigger className="text-right">
+                <SelectValue placeholder="اختر الموظف" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent dir="rtl">
                 {employees?.map((emp) => (
                   <SelectItem key={emp.id} value={emp.id.toString()}>
                     {emp.firstName} {emp.lastName}
@@ -189,48 +201,48 @@ function LeaveRequestDialog() {
                 ))}
               </SelectContent>
             </Select>
-            {form.formState.errors.employeeId && <p className="text-xs text-destructive">Employee is required</p>}
+            {form.formState.errors.employeeId && <p className="text-xs text-destructive">الموظف مطلوب</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="type">Leave Type</Label>
+            <Label htmlFor="type">نوع الإجازة</Label>
             <Select 
               onValueChange={(val) => form.setValue("type", val)}
               defaultValue="vacation"
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Select type" />
+              <SelectTrigger className="text-right">
+                <SelectValue placeholder="اختر النوع" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="vacation">Vacation</SelectItem>
-                <SelectItem value="sick">Sick Leave</SelectItem>
-                <SelectItem value="personal">Personal</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
+              <SelectContent dir="rtl">
+                <SelectItem value="vacation">إجازة سنوية</SelectItem>
+                <SelectItem value="sick">إجازة مرضية</SelectItem>
+                <SelectItem value="personal">شخصية</SelectItem>
+                <SelectItem value="other">أخرى</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="startDate">From</Label>
-              <Input type="date" {...form.register("startDate")} />
+              <Label htmlFor="startDate">من</Label>
+              <Input type="date" {...form.register("startDate")} className="text-right" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="endDate">To</Label>
-              <Input type="date" {...form.register("endDate")} />
+              <Label htmlFor="endDate">إلى</Label>
+              <Input type="date" {...form.register("endDate")} className="text-right" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="reason">Reason</Label>
-            <Textarea {...form.register("reason")} placeholder="Please briefly explain the reason for this leave request." />
+            <Label htmlFor="reason">السبب</Label>
+            <Textarea {...form.register("reason")} placeholder="يرجى توضيح سبب طلب هذه الإجازة باختصار." className="text-right" />
             {form.formState.errors.reason && <p className="text-xs text-destructive">{form.formState.errors.reason.message}</p>}
           </div>
 
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-start pt-4">
             <Button type="submit" disabled={createLeave.isPending}>
-              {createLeave.isPending ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
-              Submit Request
+              {createLeave.isPending ? <Loader2 className="animate-spin ml-2 h-4 w-4" /> : null}
+              تقديم الطلب
             </Button>
           </div>
         </form>

@@ -44,23 +44,23 @@ export default function Employees() {
 
   return (
     <Layout>
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold font-display">Employees</h1>
-          <p className="text-muted-foreground">Manage your team members and their roles.</p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-right flex-row-reverse">
+        <div className="text-right">
+          <h1 className="text-3xl font-bold font-display">الموظفون</h1>
+          <p className="text-muted-foreground">إدارة أعضاء فريقك وأدوارهم.</p>
         </div>
         <EmployeeDialog />
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-border/50 overflow-hidden">
-        <div className="p-4 border-b border-border/50 flex gap-4 bg-muted/20">
+      <div className="bg-white rounded-2xl shadow-sm border border-border/50 overflow-hidden text-right">
+        <div className="p-4 border-b border-border/50 flex gap-4 bg-muted/20 flex-row-reverse">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search employees..." 
+              placeholder="البحث عن الموظفين..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 bg-white"
+              className="pr-9 bg-white text-right"
             />
           </div>
         </div>
@@ -68,44 +68,44 @@ export default function Employees() {
         {isLoading ? (
           <div className="p-12 flex justify-center"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
         ) : (
-          <Table>
+          <Table dir="rtl">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead>Name</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Start Date</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-right">الاسم</TableHead>
+                <TableHead className="text-right">الدور الوظيفي</TableHead>
+                <TableHead className="text-right">القسم</TableHead>
+                <TableHead className="text-right">الحالة</TableHead>
+                <TableHead className="text-right">تاريخ البدء</TableHead>
+                <TableHead className="text-left">الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredEmployees?.map((employee) => (
                 <TableRow key={employee.id} className="group hover:bg-muted/30 transition-colors">
-                  <TableCell>
+                  <TableCell className="text-right">
                     <div className="flex flex-col">
                       <span className="font-medium text-foreground">{employee.firstName} {employee.lastName}</span>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Mail className="w-3 h-3" /> {employee.email}
+                      <span className="text-xs text-muted-foreground flex items-center gap-1 justify-end">
+                        {employee.email} <Mail className="w-3 h-3" />
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>{employee.jobTitle}</TableCell>
-                  <TableCell>
+                  <TableCell className="text-right">{employee.jobTitle}</TableCell>
+                  <TableCell className="text-right">
                     <Badge variant="outline" className="font-normal">
-                      {departments?.find(d => d.id === employee.departmentId)?.name || 'Unassigned'}
+                      {departments?.find(d => d.id === employee.departmentId)?.name || 'غير محدد'}
                     </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={employee.isActive ? "default" : "secondary"} className={employee.isActive ? "bg-emerald-500 hover:bg-emerald-600" : ""}>
-                      {employee.isActive ? "Active" : "Inactive"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {format(new Date(employee.startDate), "MMM d, yyyy")}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Badge variant={employee.isActive ? "default" : "secondary"} className={employee.isActive ? "bg-emerald-500 hover:bg-emerald-600" : ""}>
+                      {employee.isActive ? "نشط" : "غير نشط"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right text-muted-foreground">
+                    {format(new Date(employee.startDate), "MMM d, yyyy")}
+                  </TableCell>
+                  <TableCell className="text-left">
+                    <div className="flex justify-start gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <EmployeeDialog employee={employee} />
                       <Button 
                         variant="ghost" 
@@ -123,7 +123,7 @@ export default function Employees() {
               {filteredEmployees?.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
-                    No employees found matching your search.
+                    لم يتم العثور على موظفين يطابقون بحثك.
                   </TableCell>
                 </TableRow>
               )}
@@ -168,15 +168,15 @@ function EmployeeDialog({ employee }: { employee?: any }) {
     try {
       if (employee) {
         await updateEmployee.mutateAsync({ id: employee.id, ...data });
-        toast({ title: "Success", description: "Employee updated successfully" });
+        toast({ title: "تم بنجاح", description: "تم تحديث بيانات الموظف بنجاح" });
       } else {
         await createEmployee.mutateAsync(data);
-        toast({ title: "Success", description: "Employee created successfully" });
+        toast({ title: "تم بنجاح", description: "تم إضافة الموظف بنجاح" });
       }
       setOpen(false);
       form.reset();
     } catch (error) {
-      toast({ title: "Error", description: "Failed to save employee", variant: "destructive" });
+      toast({ title: "خطأ", description: "فشل في حفظ بيانات الموظف", variant: "destructive" });
     }
   };
 
@@ -191,57 +191,57 @@ function EmployeeDialog({ employee }: { employee?: any }) {
           </Button>
         ) : (
           <Button className="shadow-lg shadow-primary/25">
-            <Plus className="w-4 h-4 mr-2" />
-            Add Employee
+            <Plus className="w-4 h-4 ml-2" />
+            إضافة موظف
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px] text-right" dir="rtl">
         <DialogHeader>
-          <DialogTitle>{employee ? "Edit Employee" : "Add New Employee"}</DialogTitle>
+          <DialogTitle className="text-right">{employee ? "تعديل بيانات الموظف" : "إضافة موظف جديد"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">First Name</Label>
-              <Input id="firstName" {...form.register("firstName")} />
+              <Label htmlFor="firstName">الاسم الأول</Label>
+              <Input id="firstName" {...form.register("firstName")} className="text-right" />
               {form.formState.errors.firstName && <p className="text-xs text-destructive">{form.formState.errors.firstName.message}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName">Last Name</Label>
-              <Input id="lastName" {...form.register("lastName")} />
+              <Label htmlFor="lastName">اسم العائلة</Label>
+              <Input id="lastName" {...form.register("lastName")} className="text-right" />
               {form.formState.errors.lastName && <p className="text-xs text-destructive">{form.formState.errors.lastName.message}</p>}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" {...form.register("email")} />
+              <Label htmlFor="email">البريد الإلكتروني</Label>
+              <Input id="email" type="email" {...form.register("email")} className="text-right" />
               {form.formState.errors.email && <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" {...form.register("phone")} />
+              <Label htmlFor="phone">رقم الهاتف</Label>
+              <Input id="phone" {...form.register("phone")} className="text-right" />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="jobTitle">Job Title</Label>
-              <Input id="jobTitle" {...form.register("jobTitle")} />
+              <Label htmlFor="jobTitle">المسمى الوظيفي</Label>
+              <Input id="jobTitle" {...form.register("jobTitle")} className="text-right" />
               {form.formState.errors.jobTitle && <p className="text-xs text-destructive">{form.formState.errors.jobTitle.message}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="department">Department</Label>
+              <Label htmlFor="department">القسم</Label>
               <Select 
                 onValueChange={(val) => form.setValue("departmentId", parseInt(val))}
                 defaultValue={employee?.departmentId?.toString()}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select department" />
+                <SelectTrigger className="text-right">
+                  <SelectValue placeholder="اختر القسم" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent dir="rtl">
                   {departments?.map((dept) => (
                     <SelectItem key={dept.id} value={dept.id.toString()}>
                       {dept.name}
@@ -254,27 +254,28 @@ function EmployeeDialog({ employee }: { employee?: any }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="startDate">Start Date</Label>
+              <Label htmlFor="startDate">تاريخ البدء</Label>
               <Input 
                 id="startDate" 
                 type="date" 
                 {...form.register("startDate")} 
+                className="text-right"
               />
             </div>
-            <div className="flex items-center space-x-2 pt-8">
+            <div className="flex items-center space-x-reverse space-x-2 pt-8">
               <Switch 
                 id="isActive" 
                 checked={form.watch("isActive")}
                 onCheckedChange={(checked) => form.setValue("isActive", checked)}
               />
-              <Label htmlFor="isActive">Active Employee</Label>
+              <Label htmlFor="isActive">موظف نشط</Label>
             </div>
           </div>
 
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-start pt-4">
             <Button type="submit" disabled={isPending}>
-              {isPending ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
-              {employee ? "Save Changes" : "Create Employee"}
+              {isPending ? <Loader2 className="animate-spin ml-2 h-4 w-4" /> : null}
+              {employee ? "حفظ التغييرات" : "إنشاء موظف"}
             </Button>
           </div>
         </form>

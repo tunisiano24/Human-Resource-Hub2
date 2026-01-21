@@ -25,59 +25,59 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold font-display tracking-tight text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground">Overview of your organization's HR metrics.</p>
+      <div className="flex flex-col gap-1 text-right">
+        <h1 className="text-3xl font-bold font-display tracking-tight text-foreground">لوحة التحكم</h1>
+        <p className="text-muted-foreground">نظرة عامة على مقاييس الموارد البشرية في مؤسستك.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
-          title="Total Employees"
+          title="إجمالي الموظفين"
           value={employees.length}
-          description={`${activeEmployees} active now`}
+          description={`${activeEmployees} نشط الآن`}
           icon={Users}
           gradient="bg-blue-500"
-          className="border-l-4 border-l-blue-500"
+          className="border-r-4 border-r-blue-500 border-l-0"
         />
         <StatCard
-          title="Departments"
+          title="الأقسام"
           value={departments.length}
-          description="Across organization"
+          description="عبر المؤسسة"
           icon={Building2}
           gradient="bg-purple-500"
-          className="border-l-4 border-l-purple-500"
+          className="border-r-4 border-r-purple-500 border-l-0"
         />
         <StatCard
-          title="Pending Leaves"
+          title="طلبات الإجازة المعلقة"
           value={pendingLeaves}
-          description="Requires approval"
+          description="تتطلب الموافقة"
           icon={CalendarRange}
           gradient="bg-amber-500"
-          className="border-l-4 border-l-amber-500"
+          className="border-r-4 border-r-amber-500 border-l-0"
         />
         <StatCard
-          title="Active Rate"
+          title="معدل النشاط"
           value={`${employees.length ? Math.round((activeEmployees / employees.length) * 100) : 0}%`}
-          description="Employee retention"
+          description="الاحتفاظ بالموظفين"
           icon={CheckCircle2}
           gradient="bg-emerald-500"
-          className="border-l-4 border-l-emerald-500"
+          className="border-r-4 border-r-emerald-500 border-l-0"
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 text-right">
         <Card className="lg:col-span-2 shadow-lg border-none bg-white/80 backdrop-blur-sm">
           <CardHeader>
-            <CardTitle>Employees per Department</CardTitle>
+            <CardTitle>الموظفون حسب القسم</CardTitle>
           </CardHeader>
           <CardContent className="h-[350px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={departmentData}>
                 <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
+                <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} orientation="right" />
                 <Tooltip 
                   cursor={{ fill: 'rgba(0,0,0,0.05)' }}
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', textAlign: 'right' }}
                 />
                 <Bar dataKey="count" radius={[4, 4, 0, 0]}>
                   {departmentData.map((_, index) => (
@@ -91,23 +91,23 @@ export default function Dashboard() {
 
         <Card className="shadow-lg border-none bg-white/80 backdrop-blur-sm">
           <CardHeader>
-            <CardTitle>Recent Leave Requests</CardTitle>
+            <CardTitle>طلبات الإجازة الأخيرة</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
               {leaves.slice(0, 5).map((leave) => {
                 const employee = employees.find(e => e.id === leave.employeeId);
                 return (
-                  <div key={leave.id} className="flex items-center justify-between group">
-                    <div className="flex items-center gap-3">
+                  <div key={leave.id} className="flex items-center justify-between group flex-row-reverse">
+                    <div className="flex items-center gap-3 flex-row-reverse">
                       <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
                         {employee?.firstName[0]}{employee?.lastName[0]}
                       </div>
-                      <div>
+                      <div className="text-right">
                         <p className="text-sm font-medium group-hover:text-primary transition-colors">
                           {employee?.firstName} {employee?.lastName}
                         </p>
-                        <p className="text-xs text-muted-foreground capitalize">{leave.type}</p>
+                        <p className="text-xs text-muted-foreground capitalize">{leave.type === 'vacation' ? 'إجازة' : leave.type}</p>
                       </div>
                     </div>
                     <span className={cn(
@@ -116,13 +116,13 @@ export default function Dashboard() {
                       leave.status === 'rejected' ? "bg-red-100 text-red-700 border-red-200" :
                       "bg-amber-100 text-amber-700 border-amber-200"
                     )}>
-                      {leave.status}
+                      {leave.status === 'approved' ? 'مقبول' : leave.status === 'rejected' ? 'مرفوض' : 'معلق'}
                     </span>
                   </div>
                 );
               })}
               {leaves.length === 0 && (
-                <div className="text-center py-8 text-muted-foreground text-sm">No recent requests</div>
+                <div className="text-center py-8 text-muted-foreground text-sm">لا توجد طلبات حديثة</div>
               )}
             </div>
           </CardContent>
