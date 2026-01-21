@@ -7,7 +7,8 @@ import {
   Building2,
   CalendarRange,
   LogOut,
-  Menu
+  Menu,
+  Settings
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
