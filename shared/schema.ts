@@ -76,8 +76,13 @@ export const leavesRelations = relations(leaves, ({ one }) => ({
 
 // Schemas
 export const insertDepartmentSchema = createInsertSchema(departments).omit({ id: true });
-export const insertEmployeeSchema = createInsertSchema(employees).omit({ id: true });
-export const insertLeaveSchema = createInsertSchema(leaves).omit({ id: true });
+export const insertEmployeeSchema = createInsertSchema(employees, {
+  startDate: z.coerce.date(),
+}).omit({ id: true });
+export const insertLeaveSchema = createInsertSchema(leaves, {
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date(),
+}).omit({ id: true });
 export const insertSystemSettingsSchema = createInsertSchema(systemSettings).omit({ id: true });
 
 // Types
