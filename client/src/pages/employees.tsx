@@ -145,7 +145,7 @@ function EmployeeDialog({ employee }: { employee?: any }) {
   // Extend schema for form handling (string -> date coercion)
   const formSchema = insertEmployeeSchema.extend({
     departmentId: z.coerce.number().optional(),
-    startDate: z.coerce.date(),
+    startDate: z.preprocess((arg) => (typeof arg === "string" ? new Date(arg) : arg), z.date()),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({

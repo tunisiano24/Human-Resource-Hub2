@@ -146,10 +146,11 @@ function LeaveRequestDialog() {
   const createLeave = useCreateLeave();
   const { toast } = useToast();
 
+  // Extend schema for form handling (string -> date coercion)
   const formSchema = insertLeaveSchema.extend({
     employeeId: z.coerce.number(),
-    startDate: z.coerce.date(),
-    endDate: z.coerce.date(),
+    startDate: z.preprocess((arg) => (typeof arg === "string" ? new Date(arg) : arg), z.date()),
+    endDate: z.preprocess((arg) => (typeof arg === "string" ? new Date(arg) : arg), z.date()),
   });
 
   const form = useForm<z.infer<typeof formSchema>>({
