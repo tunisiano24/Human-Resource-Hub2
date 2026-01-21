@@ -6,6 +6,7 @@ import { Users, Building2, CalendarRange, CheckCircle2 } from "lucide-react";
 import { Layout } from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
   const { data: employees = [] } = useEmployees();
