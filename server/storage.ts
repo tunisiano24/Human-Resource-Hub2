@@ -188,10 +188,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getEmployeeAttendanceToday(employeeId: number): Promise<Attendance | undefined> {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayEnd = new Date();
+    todayEnd.setHours(23, 59, 59, 999);
 
     const [record] = await db
       .select()
@@ -199,8 +199,8 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(attendance.employeeId, employeeId),
-          gte(attendance.date, today),
-          lte(attendance.date, tomorrow)
+          gte(attendance.date, todayStart),
+          lte(attendance.date, todayEnd)
         )
       );
     return record;

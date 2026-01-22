@@ -45,7 +45,8 @@ export default function AttendancePage() {
     mutationFn: async () => {
       return apiRequest("POST", "/api/attendance", {
         employeeId: employee?.id,
-        checkIn: new Date(),
+        date: new Date().toISOString(),
+        checkIn: new Date().toISOString(),
         status: "present",
         location: "office"
       });
@@ -60,7 +61,7 @@ export default function AttendancePage() {
   const checkOutMutation = useMutation({
     mutationFn: async () => {
       return apiRequest("PUT", `/api/attendance/${todayRecord?.id}`, {
-        checkOut: new Date()
+        checkOut: new Date().toISOString()
       });
     },
     onSuccess: () => {

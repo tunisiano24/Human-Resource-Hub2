@@ -50,7 +50,7 @@ export const attendance = pgTable("attendance", {
   id: serial("id").primaryKey(),
   employeeId: integer("employee_id").notNull(),
   date: timestamp("date").defaultNow().notNull(),
-  checkIn: timestamp("check_in"),
+  checkIn: timestamp("check_in").defaultNow(),
   checkOut: timestamp("check_out"),
   status: text("status").default("present").notNull(), // present, late, absent, on_leave
   location: text("location"), // Optional: office, remote
