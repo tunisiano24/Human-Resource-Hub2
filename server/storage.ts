@@ -4,6 +4,7 @@ import {
   employees,
   leaves,
   attendance,
+  performanceReviews,
   type User,
   type InsertUser,
   type Department,
@@ -14,9 +15,11 @@ import {
   type InsertLeave,
   type Attendance,
   type InsertAttendance,
+  type PerformanceReview,
+  type InsertPerformanceReview,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, like, or, and, gte, lte } from "drizzle-orm";
+import { eq, like, or, and, gte, lte, desc } from "drizzle-orm";
 
 export interface IStorage {
   // Departments
@@ -43,6 +46,11 @@ export interface IStorage {
   createAttendance(attendance: InsertAttendance): Promise<Attendance>;
   updateAttendance(id: number, attendance: Partial<InsertAttendance>): Promise<Attendance>;
   getEmployeeAttendanceToday(employeeId: number): Promise<Attendance | undefined>;
+
+  // Performance Reviews
+  getPerformanceReviews(params?: { employeeId?: number; reviewerId?: number }): Promise<PerformanceReview[]>;
+  createPerformanceReview(review: InsertPerformanceReview): Promise<PerformanceReview>;
+  updatePerformanceReview(id: number, review: Partial<InsertPerformanceReview>): Promise<PerformanceReview>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -204,6 +212,39 @@ export class DatabaseStorage implements IStorage {
         )
       );
     return record;
+  }
+
+  // Performance Reviews
+  async getPerformanceReviews(params?: { employeeId?: number; reviewerId?: number }): Promise<PerformanceReview[]> {
+    let query = db.select().from(performanceReviews);
+    const conditions = [];
+
+    if (params?.employeeId) {
+      conditions.push(eq(performanceReviews.employeeId, params.employeeId));
+    }
+    if (params?.reviewerId) {
+      conditions.push(eq(performanceReviews.reviewerId, params.reviewerId));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions)) as any;
+    }
+
+    return await query.orderBy(desc(performanceReviews.reviewDate));
+  }
+
+  async createPerformanceReview(insertReview: InsertPerformanceReview): Promise<PerformanceReview> {
+    const [review] = await db.insert(performanceReviews).values(insertReview).returning();
+    return review;
+  }
+
+  async updatePerformanceReview(id: number, updates: Partial<InsertPerformanceReview>): Promise<PerformanceReview> {
+    const [updated] = await db
+      .update(performanceReviews)
+      .set(updates)
+      .where(eq(performanceReviews.id, id))
+      .returning();
+    return updated;
   }
 }
 

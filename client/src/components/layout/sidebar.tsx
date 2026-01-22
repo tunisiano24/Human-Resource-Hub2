@@ -9,7 +9,8 @@ import {
   LogOut,
   Menu,
   Settings,
-  Clock
+  Clock,
+  Award
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -20,6 +21,7 @@ const navItems = [
   { label: "لوحة التحكم", href: "/", icon: LayoutDashboard },
   { label: "الموظفون", href: "/employees", icon: Users },
   { label: "الحضور والانصراف", href: "/attendance", icon: Clock },
+  { label: "تقييم الأداء", href: "/performance", icon: Award },
   { label: "الإجازات", href: "/leaves", icon: CalendarRange },
   { label: "الإعدادات", href: "/settings", icon: Settings },
 ];

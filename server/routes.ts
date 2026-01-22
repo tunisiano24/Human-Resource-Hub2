@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { registerAuthRoutes } from "./replit_integrations/auth";
-import { insertAttendanceSchema } from "@shared/schema";
+import { insertAttendanceSchema, insertPerformanceReviewSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -156,29 +156,6 @@ export async function registerRoutes(
     }
   });
 
-  // Seeding
-  if ((await storage.getDepartments()).length === 0) {
-    const dep = await storage.createDepartment({ name: "Engineering" });
-    const emp = await storage.createEmployee({
-      firstName: "John",
-      lastName: "Doe",
-      email: "john@example.com",
-      jobTitle: "Software Engineer",
-      departmentId: dep.id,
-      startDate: new Date(),
-      isActive: true,
-      phone: "555-0123"
-    });
-    await storage.createLeave({
-      employeeId: emp.id,
-      type: "vacation",
-      startDate: new Date(),
-      endDate: new Date(Date.now() + 86400000 * 5),
-      reason: "Summer vacation",
-      status: "pending"
-    });
-  }
-
   // Attendance
   app.get("/api/attendance", async (req, res) => {
     const params = z.object({
@@ -214,6 +191,42 @@ export async function registerRoutes(
     try {
       const input = insertAttendanceSchema.partial().parse(req.body);
       const updated = await storage.updateAttendance(Number(req.params.id), input);
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  // Performance Reviews
+  app.get("/api/performance", async (req, res) => {
+    const params = z.object({
+      employeeId: z.coerce.number().optional(),
+      reviewerId: z.coerce.number().optional(),
+    }).parse(req.query);
+    const reviews = await storage.getPerformanceReviews(params);
+    res.json(reviews);
+  });
+
+  app.post("/api/performance", async (req, res) => {
+    try {
+      const input = insertPerformanceReviewSchema.parse(req.body);
+      const review = await storage.createPerformanceReview(input);
+      res.status(201).json(review);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.put("/api/performance/:id", async (req, res) => {
+    try {
+      const input = insertPerformanceReviewSchema.partial().parse(req.body);
+      const updated = await storage.updatePerformanceReview(Number(req.params.id), input);
       res.json(updated);
     } catch (err) {
       if (err instanceof z.ZodError) {

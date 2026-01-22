@@ -10,6 +10,7 @@ import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Employees from "@/pages/employees";
 import Attendance from "@/pages/attendance";
+import Performance from "@/pages/performance";
 import Leaves from "@/pages/leaves";
 import SettingsPage from "@/pages/settings";
 
@@ -45,6 +46,9 @@ function Router() {
       </Route>
       <Route path="/attendance">
         <ProtectedRoute component={Attendance} />
+      </Route>
+      <Route path="/performance">
+        <ProtectedRoute component={Performance} />
       </Route>
       <Route path="/leaves">
         <ProtectedRoute component={Leaves} />

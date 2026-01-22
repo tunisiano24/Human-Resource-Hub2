@@ -92,7 +92,42 @@ export const attendanceRelations = relations(attendance, ({ one }) => ({
   }),
 }));
 
+export const performanceReviews = pgTable("performance_reviews", {
+  id: serial("id").primaryKey(),
+  employeeId: integer("employee_id").notNull(),
+  reviewerId: integer("reviewer_id").notNull(),
+  reviewDate: timestamp("review_date").defaultNow().notNull(),
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  rating: integer("rating").notNull(), // 1-5
+  feedback: text("feedback").notNull(),
+  goals: text("goals"),
+  status: text("status").default("draft").notNull(), // draft, submitted, discussed
+});
+
+export const performanceReviewsRelations = relations(performanceReviews, ({ one }) => ({
+  employee: one(employees, {
+    fields: [performanceReviews.employeeId],
+    references: [employees.id],
+    relationName: "performance_employee",
+  }),
+  reviewer: one(employees, {
+    fields: [performanceReviews.reviewerId],
+    references: [employees.id],
+    relationName: "performance_reviewer",
+  }),
+}));
+
 // Schemas
+export const insertPerformanceReviewSchema = createInsertSchema(performanceReviews, {
+  reviewDate: z.coerce.date(),
+  periodStart: z.coerce.date(),
+  periodEnd: z.coerce.date(),
+}).omit({ id: true });
+
+// Types
+export type PerformanceReview = typeof performanceReviews.$inferSelect;
+export type InsertPerformanceReview = z.infer<typeof insertPerformanceReviewSchema>;
 export const insertDepartmentSchema = createInsertSchema(departments).omit({ id: true });
 export const insertEmployeeSchema = createInsertSchema(employees, {
   startDate: z.coerce.date(),
