@@ -196,7 +196,6 @@ export default function SettingsPage() {
                       <TableHead className="text-right">الدور</TableHead>
                       <TableHead className="text-right">إدارة الموظفين</TableHead>
                       <TableHead className="text-right">الموافقة على الإجازات</TableHead>
-                      <TabsTrigger value="maintenance" className="hidden" />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
