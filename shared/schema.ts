@@ -126,6 +126,8 @@ export const announcements = pgTable("announcements", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   priority: text("priority").default("normal").notNull(), // normal, high, urgent
   isActive: boolean("is_active").default(true).notNull(),
+  targetType: text("target_type").default("all").notNull(), // all, department
+  targetId: integer("target_id"), // department_id if targetType is department
 });
 
 export const announcementsRelations = relations(announcements, ({ one }) => ({
