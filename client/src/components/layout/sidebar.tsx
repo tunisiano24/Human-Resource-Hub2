@@ -34,11 +34,11 @@ export function Sidebar() {
   const NavContent = () => (
     <div className="flex flex-col h-full bg-card/50 backdrop-blur-xl text-right">
       <div className="p-6 border-b border-border/10">
-        <div className="flex items-center gap-3 justify-end flex-row-reverse">
+        <div className="flex items-center gap-3 justify-end flex-row">
+          <span className="font-display font-bold text-xl tracking-tight">NexHR</span>
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
             <span className="font-bold text-white">HR</span>
           </div>
-          <span className="font-display font-bold text-xl tracking-tight">NexHR</span>
         </div>
       </div>
 
@@ -50,14 +50,14 @@ export function Sidebar() {
               <div
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer group flex-row-reverse",
+                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer group flex-row",
                   isActive
                     ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                 )}
               >
+                <span className="flex-1 text-right">{item.label}</span>
                 <item.icon className={cn("w-5 h-5", isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary transition-colors")} />
-                <span className="flex-1">{item.label}</span>
               </div>
             </Link>
           );
@@ -65,13 +65,7 @@ export function Sidebar() {
       </div>
 
       <div className="p-4 border-t border-border/10">
-        <div className="bg-secondary/30 rounded-2xl p-4 flex items-center gap-3 mb-3 justify-end flex-row-reverse">
-          <Avatar className="h-10 w-10 border-2 border-background shadow-sm">
-            <AvatarImage src={user?.profileImageUrl} />
-            <AvatarFallback className="bg-primary/10 text-primary">
-              {user?.firstName?.[0]}{user?.lastName?.[0]}
-            </AvatarFallback>
-          </Avatar>
+        <div className="bg-secondary/30 rounded-2xl p-4 flex items-center gap-3 mb-3 justify-end flex-row">
           <div className="flex-1 min-w-0 text-right">
             <p className="text-sm font-semibold truncate">
               {user?.firstName} {user?.lastName}
@@ -80,14 +74,20 @@ export function Sidebar() {
               {user?.email}
             </p>
           </div>
+          <Avatar className="h-10 w-10 border-2 border-background shadow-sm">
+            <AvatarImage src={user?.profileImageUrl} />
+            <AvatarFallback className="bg-primary/10 text-primary">
+              {user?.firstName?.[0]}{user?.lastName?.[0]}
+            </AvatarFallback>
+          </Avatar>
         </div>
         <Button
           variant="ghost"
-          className="w-full justify-start flex-row-reverse text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+          className="w-full justify-start flex-row text-muted-foreground hover:text-destructive hover:bg-destructive/10"
           onClick={() => logout()}
         >
-          <LogOut className="w-4 h-4 ml-2" />
           <span className="flex-1 text-right">تسجيل الخروج</span>
+          <LogOut className="w-4 h-4 mr-2" />
         </Button>
       </div>
     </div>
