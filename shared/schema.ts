@@ -118,7 +118,29 @@ export const performanceReviewsRelations = relations(performanceReviews, ({ one 
   }),
 }));
 
+export const announcements = pgTable("announcements", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  authorId: integer("author_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  priority: text("priority").default("normal").notNull(), // normal, high, urgent
+  isActive: boolean("is_active").default(true).notNull(),
+});
+
+export const announcementsRelations = relations(announcements, ({ one }) => ({
+  author: one(employees, {
+    fields: [announcements.authorId],
+    references: [employees.id],
+  }),
+}));
+
 // Schemas
+export const insertAnnouncementSchema = createInsertSchema(announcements).omit({ id: true, createdAt: true });
+
+// Types
+export type Announcement = typeof announcements.$inferSelect;
+export type InsertAnnouncement = z.infer<typeof insertAnnouncementSchema>;
 export const insertPerformanceReviewSchema = createInsertSchema(performanceReviews, {
   reviewDate: z.coerce.date(),
   periodStart: z.coerce.date(),

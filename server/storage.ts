@@ -5,6 +5,7 @@ import {
   leaves,
   attendance,
   performanceReviews,
+  announcements,
   type User,
   type InsertUser,
   type Department,
@@ -17,6 +18,8 @@ import {
   type InsertAttendance,
   type PerformanceReview,
   type InsertPerformanceReview,
+  type Announcement,
+  type InsertAnnouncement,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, or, and, gte, lte, desc } from "drizzle-orm";
@@ -51,6 +54,12 @@ export interface IStorage {
   getPerformanceReviews(params?: { employeeId?: number; reviewerId?: number }): Promise<PerformanceReview[]>;
   createPerformanceReview(review: InsertPerformanceReview): Promise<PerformanceReview>;
   updatePerformanceReview(id: number, review: Partial<InsertPerformanceReview>): Promise<PerformanceReview>;
+
+  // Announcements
+  getAnnouncements(params?: { activeOnly?: boolean }): Promise<Announcement[]>;
+  createAnnouncement(announcement: InsertAnnouncement): Promise<Announcement>;
+  updateAnnouncement(id: number, announcement: Partial<InsertAnnouncement>): Promise<Announcement>;
+  deleteAnnouncement(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -245,6 +254,33 @@ export class DatabaseStorage implements IStorage {
       .where(eq(performanceReviews.id, id))
       .returning();
     return updated;
+  }
+
+  // Announcements
+  async getAnnouncements(params?: { activeOnly?: boolean }): Promise<Announcement[]> {
+    let query = db.select().from(announcements);
+    if (params?.activeOnly) {
+      query = query.where(eq(announcements.isActive, true)) as any;
+    }
+    return await query.orderBy(desc(announcements.createdAt));
+  }
+
+  async createAnnouncement(insertAnnouncement: InsertAnnouncement): Promise<Announcement> {
+    const [announcement] = await db.insert(announcements).values(insertAnnouncement).returning();
+    return announcement;
+  }
+
+  async updateAnnouncement(id: number, updates: Partial<InsertAnnouncement>): Promise<Announcement> {
+    const [updated] = await db
+      .update(announcements)
+      .set(updates)
+      .where(eq(announcements.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteAnnouncement(id: number): Promise<void> {
+    await db.delete(announcements).where(eq(announcements.id, id));
   }
 }
 

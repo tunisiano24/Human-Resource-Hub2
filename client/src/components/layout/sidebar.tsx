@@ -10,7 +10,8 @@ import {
   Menu,
   Settings,
   Clock,
-  Award
+  Award,
+  Megaphone
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -20,6 +21,7 @@ import { useState } from "react";
 const navItems = [
   { label: "لوحة التحكم", href: "/", icon: LayoutDashboard },
   { label: "الموظفون", href: "/employees", icon: Users },
+  { label: "الإعلانات", href: "/announcements", icon: Megaphone },
   { label: "الحضور والانصراف", href: "/attendance", icon: Clock },
   { label: "تقييم الأداء", href: "/performance", icon: Award },
   { label: "الإجازات", href: "/leaves", icon: CalendarRange },

@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { registerAuthRoutes } from "./replit_integrations/auth";
-import { insertAttendanceSchema, insertPerformanceReviewSchema } from "@shared/schema";
+import { insertAttendanceSchema, insertPerformanceReviewSchema, insertAnnouncementSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -234,6 +234,44 @@ export async function registerRoutes(
       }
       throw err;
     }
+  });
+
+  // Announcements
+  app.get("/api/announcements", async (req, res) => {
+    const activeOnly = req.query.activeOnly === 'true';
+    const announcements = await storage.getAnnouncements({ activeOnly });
+    res.json(announcements);
+  });
+
+  app.post("/api/announcements", async (req, res) => {
+    try {
+      const input = insertAnnouncementSchema.parse(req.body);
+      const announcement = await storage.createAnnouncement(input);
+      res.status(201).json(announcement);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.put("/api/announcements/:id", async (req, res) => {
+    try {
+      const input = insertAnnouncementSchema.partial().parse(req.body);
+      const updated = await storage.updateAnnouncement(Number(req.params.id), input);
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.delete("/api/announcements/:id", async (req, res) => {
+    await storage.deleteAnnouncement(Number(req.params.id));
+    res.status(204).end();
   });
 
   return httpServer;
