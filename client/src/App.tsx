@@ -9,7 +9,6 @@ import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Employees from "@/pages/employees";
-import Departments from "@/pages/departments";
 import Leaves from "@/pages/leaves";
 import SettingsPage from "@/pages/settings";
 
@@ -42,9 +41,6 @@ function Router() {
       </Route>
       <Route path="/employees">
         <ProtectedRoute component={Employees} />
-      </Route>
-      <Route path="/departments">
-        <ProtectedRoute component={Departments} />
       </Route>
       <Route path="/leaves">
         <ProtectedRoute component={Leaves} />
