@@ -9,6 +9,7 @@ import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Employees from "@/pages/employees";
+import Attendance from "@/pages/attendance";
 import Leaves from "@/pages/leaves";
 import SettingsPage from "@/pages/settings";
 
@@ -41,6 +42,9 @@ function Router() {
       </Route>
       <Route path="/employees">
         <ProtectedRoute component={Employees} />
+      </Route>
+      <Route path="/attendance">
+        <ProtectedRoute component={Attendance} />
       </Route>
       <Route path="/leaves">
         <ProtectedRoute component={Leaves} />

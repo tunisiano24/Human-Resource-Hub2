@@ -8,7 +8,8 @@ import {
   CalendarRange,
   LogOut,
   Menu,
-  Settings
+  Settings,
+  Clock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -18,6 +19,7 @@ import { useState } from "react";
 const navItems = [
   { label: "لوحة التحكم", href: "/", icon: LayoutDashboard },
   { label: "الموظفون", href: "/employees", icon: Users },
+  { label: "الحضور والانصراف", href: "/attendance", icon: Clock },
   { label: "الإجازات", href: "/leaves", icon: CalendarRange },
   { label: "الإعدادات", href: "/settings", icon: Settings },
 ];

@@ -3,6 +3,7 @@ import {
   departments,
   employees,
   leaves,
+  attendance,
   type User,
   type InsertUser,
   type Department,
@@ -11,9 +12,11 @@ import {
   type InsertEmployee,
   type Leave,
   type InsertLeave,
+  type Attendance,
+  type InsertAttendance,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, like, or } from "drizzle-orm";
+import { eq, like, or, and, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // Departments
@@ -34,6 +37,12 @@ export interface IStorage {
   getLeaves(params?: { employeeId?: number; status?: string }): Promise<Leave[]>;
   createLeave(leave: InsertLeave): Promise<Leave>;
   updateLeave(id: number, leave: Partial<InsertLeave>): Promise<Leave>;
+
+  // Attendance
+  getAttendance(params?: { employeeId?: number; startDate?: Date; endDate?: Date }): Promise<Attendance[]>;
+  createAttendance(attendance: InsertAttendance): Promise<Attendance>;
+  updateAttendance(id: number, attendance: Partial<InsertAttendance>): Promise<Attendance>;
+  getEmployeeAttendanceToday(employeeId: number): Promise<Attendance | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -138,6 +147,63 @@ export class DatabaseStorage implements IStorage {
       .where(eq(leaves.id, id))
       .returning();
     return updated;
+  }
+
+  // Attendance
+  async getAttendance(params?: { employeeId?: number; startDate?: Date; endDate?: Date }): Promise<Attendance[]> {
+    let query = db.select().from(attendance);
+    const conditions = [];
+
+    if (params?.employeeId) {
+      conditions.push(eq(attendance.employeeId, params.employeeId));
+    }
+
+    if (params?.startDate) {
+      conditions.push(gte(attendance.date, params.startDate));
+    }
+
+    if (params?.endDate) {
+      conditions.push(lte(attendance.date, params.endDate));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions)) as any;
+    }
+
+    return await query;
+  }
+
+  async createAttendance(insertAttendance: InsertAttendance): Promise<Attendance> {
+    const [record] = await db.insert(attendance).values(insertAttendance).returning();
+    return record;
+  }
+
+  async updateAttendance(id: number, updates: Partial<InsertAttendance>): Promise<Attendance> {
+    const [updated] = await db
+      .update(attendance)
+      .set(updates)
+      .where(eq(attendance.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getEmployeeAttendanceToday(employeeId: number): Promise<Attendance | undefined> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const [record] = await db
+      .select()
+      .from(attendance)
+      .where(
+        and(
+          eq(attendance.employeeId, employeeId),
+          gte(attendance.date, today),
+          lte(attendance.date, tomorrow)
+        )
+      );
+    return record;
   }
 }
 

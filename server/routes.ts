@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { registerAuthRoutes } from "./replit_integrations/auth";
+import { insertAttendanceSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -177,6 +178,50 @@ export async function registerRoutes(
       status: "pending"
     });
   }
+
+  // Attendance
+  app.get("/api/attendance", async (req, res) => {
+    const params = z.object({
+      employeeId: z.coerce.number().optional(),
+      startDate: z.coerce.date().optional(),
+      endDate: z.coerce.date().optional(),
+    }).parse(req.query);
+    const records = await storage.getAttendance(params);
+    res.json(records);
+  });
+
+  app.get("/api/attendance/today", async (req, res) => {
+    const employeeId = Number(req.query.employeeId);
+    if (!employeeId) return res.status(400).json({ message: "Employee ID required" });
+    const record = await storage.getEmployeeAttendanceToday(employeeId);
+    res.json(record || null);
+  });
+
+  app.post("/api/attendance", async (req, res) => {
+    try {
+      const input = insertAttendanceSchema.parse(req.body);
+      const record = await storage.createAttendance(input);
+      res.status(201).json(record);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.put("/api/attendance/:id", async (req, res) => {
+    try {
+      const input = insertAttendanceSchema.partial().parse(req.body);
+      const updated = await storage.updateAttendance(Number(req.params.id), input);
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
 
   return httpServer;
 }

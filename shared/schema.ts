@@ -22,7 +22,6 @@ export const employees = pgTable("employees", {
   startDate: timestamp("start_date").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   role: text("role").default("employee").notNull(), // admin, manager, employee
-  // Optional link to system user for login capability
   userId: text("user_id"), 
 });
 
@@ -47,6 +46,16 @@ export const systemSettings = pgTable("system_settings", {
   activityLogging: boolean("activity_logging").default(true).notNull(),
 });
 
+export const attendance = pgTable("attendance", {
+  id: serial("id").primaryKey(),
+  employeeId: integer("employee_id").notNull(),
+  date: timestamp("date").defaultNow().notNull(),
+  checkIn: timestamp("check_in"),
+  checkOut: timestamp("check_out"),
+  status: text("status").default("present").notNull(), // present, late, absent, on_leave
+  location: text("location"), // Optional: office, remote
+});
+
 // Relations
 export const departmentsRelations = relations(departments, ({ one, many }) => ({
   manager: one(employees, {
@@ -66,11 +75,19 @@ export const employeesRelations = relations(employees, ({ one, many }) => ({
     references: [users.id],
   }),
   leaves: many(leaves),
+  attendance: many(attendance),
 }));
 
 export const leavesRelations = relations(leaves, ({ one }) => ({
   employee: one(employees, {
     fields: [leaves.employeeId],
+    references: [employees.id],
+  }),
+}));
+
+export const attendanceRelations = relations(attendance, ({ one }) => ({
+  employee: one(employees, {
+    fields: [attendance.employeeId],
     references: [employees.id],
   }),
 }));
@@ -85,6 +102,11 @@ export const insertLeaveSchema = createInsertSchema(leaves, {
   endDate: z.coerce.date(),
 }).omit({ id: true });
 export const insertSystemSettingsSchema = createInsertSchema(systemSettings).omit({ id: true });
+export const insertAttendanceSchema = createInsertSchema(attendance, {
+  date: z.coerce.date(),
+  checkIn: z.coerce.date().optional(),
+  checkOut: z.coerce.date().optional(),
+}).omit({ id: true });
 
 // Types
 export type Department = typeof departments.$inferSelect;
@@ -98,3 +120,6 @@ export type InsertLeave = z.infer<typeof insertLeaveSchema>;
 
 export type SystemSettings = typeof systemSettings.$inferSelect;
 export type InsertSystemSettings = z.infer<typeof insertSystemSettingsSchema>;
+
+export type Attendance = typeof attendance.$inferSelect;
+export type InsertAttendance = z.infer<typeof insertAttendanceSchema>;
