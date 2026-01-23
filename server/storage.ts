@@ -7,7 +7,6 @@ import {
   performanceReviews,
   announcements,
   type User,
-  type InsertUser,
   type Department,
   type InsertDepartment,
   type Employee,
@@ -247,10 +246,10 @@ export class DatabaseStorage implements IStorage {
     return review;
   }
 
-  async updatePerformanceReview(id: number, updates: Partial<InsertPerformanceReview>): Promise<PerformanceReview> {
+  async updatePerformanceReview(id: number, review: Partial<InsertPerformanceReview>): Promise<PerformanceReview> {
     const [updated] = await db
       .update(performanceReviews)
-      .set(updates)
+      .set(review)
       .where(eq(performanceReviews.id, id))
       .returning();
     return updated;
