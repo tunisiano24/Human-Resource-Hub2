@@ -31,6 +31,7 @@ export const employees = pgTable("employees", {
   userId: text("user_id"),
   email: text("email").notNull(), // Keeping for system/auth
   phone: text("phone"), // Optional metadata
+  jobTitle: text("job_title").default("موظف").notNull(),
 });
 
 export const leaves = pgTable("leaves", {
