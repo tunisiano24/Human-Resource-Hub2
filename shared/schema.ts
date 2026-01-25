@@ -163,6 +163,8 @@ export type InsertPerformanceReview = z.infer<typeof insertPerformanceReviewSche
 export const insertDepartmentSchema = createInsertSchema(departments).omit({ id: true });
 export const insertEmployeeSchema = createInsertSchema(employees, {
   startDate: z.coerce.date(),
+  birthDate: z.coerce.date().optional().nullable(),
+  confirmationDate: z.coerce.date().optional().nullable(),
 }).omit({ id: true });
 export const insertLeaveSchema = createInsertSchema(leaves, {
   startDate: z.coerce.date(),
