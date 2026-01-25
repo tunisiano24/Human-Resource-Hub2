@@ -73,9 +73,11 @@ export default function Employees() {
               <TableRow className="hover:bg-transparent">
                 <TableHead className="text-right">المعرف</TableHead>
                 <TableHead className="text-right">الاسم واللقب</TableHead>
+                <TableHead className="text-right">الجنس</TableHead>
                 <TableHead className="text-right">القسم</TableHead>
-                <TableHead className="text-right">المسمى الوظيفي</TableHead>
-                <TableHead className="text-right">الصنف/الرتبة</TableHead>
+                <TableHead className="text-right">الصنف</TableHead>
+                <TableHead className="text-right">الرتبة</TableHead>
+                <TableHead className="text-right">الخطة</TableHead>
                 <TableHead className="text-right">الحالة</TableHead>
                 <TableHead className="text-left">الإجراءات</TableHead>
               </TableRow>
@@ -84,26 +86,23 @@ export default function Employees() {
               {filteredEmployees?.map((employee) => (
                 <TableRow key={employee.id} className="group hover:bg-muted/30 transition-colors">
                   <TableCell className="text-right font-mono text-xs">{employee.employeeNumber || '---'}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex flex-col">
-                      <span className="font-medium text-foreground">{employee.firstName} {employee.lastName}</span>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1 justify-end">
-                        {employee.email} <Mail className="w-3 h-3" />
-                      </span>
-                    </div>
+                  <TableCell className="text-right font-medium">
+                    {employee.firstName} {employee.lastName}
+                  </TableCell>
+                  <TableCell className="text-right text-sm">
+                    {employee.gender === 'male' ? "ذكر" : employee.gender === 'female' ? "أنثى" : "---"}
                   </TableCell>
                   <TableCell className="text-right">
                     <Badge variant="outline" className="font-normal">
                       {departments?.find(d => d.id === employee.departmentId)?.name || 'غير محدد'}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">{employee.jobTitle}</TableCell>
-                  <TableCell className="text-right text-xs">
-                    {employee.category || '---'} / {employee.rank || '---'}
-                  </TableCell>
+                  <TableCell className="text-right text-sm">{employee.category || '---'}</TableCell>
+                  <TableCell className="text-right text-sm">{employee.rank || '---'}</TableCell>
+                  <TableCell className="text-right text-sm">{employee.position || '---'}</TableCell>
                   <TableCell className="text-right">
-                    <Badge variant={employee.isActive ? "default" : "secondary"} className={employee.isActive ? "bg-emerald-500 hover:bg-emerald-600" : ""}>
-                      {employee.status === 'active' ? "نشط" : employee.status || (employee.isActive ? "نشط" : "غير نشط")}
+                    <Badge variant={employee.status === 'مباشر' ? "default" : "secondary"} className={employee.status === 'مباشر' ? "bg-emerald-500 hover:bg-emerald-600" : ""}>
+                      {employee.status}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-left">
@@ -163,9 +162,9 @@ function EmployeeDialog({ employee }: { employee?: any }) {
       employeeNumber: "",
       firstName: "",
       lastName: "",
-      email: "",
+      email: "temp@nexhr.com",
       phone: "",
-      jobTitle: "",
+      jobTitle: "موظف",
       isActive: true,
       startDate: new Date(),
       gender: "male",
@@ -173,7 +172,7 @@ function EmployeeDialog({ employee }: { employee?: any }) {
       rank: "",
       position: "",
       nationalId: "",
-      status: "active",
+      status: "مباشر",
     },
   });
 
@@ -220,18 +219,18 @@ function EmployeeDialog({ employee }: { employee?: any }) {
               <Input id="employeeNumber" {...form.register("employeeNumber")} className="text-right" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="nationalId">رقم الهوية الوطنية</Label>
+              <Label htmlFor="nationalId">رقم ب.ت.و</Label>
               <Input id="nationalId" {...form.register("nationalId")} className="text-right" />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">الاسم الأول</Label>
+              <Label htmlFor="firstName">الاسم</Label>
               <Input id="firstName" {...form.register("firstName")} className="text-right" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName">اسم العائلة (اللقب)</Label>
+              <Label htmlFor="lastName">اللقب</Label>
               <Input id="lastName" {...form.register("lastName")} className="text-right" />
             </div>
           </div>
@@ -256,23 +255,10 @@ function EmployeeDialog({ employee }: { employee?: any }) {
               <Select onValueChange={(v) => form.setValue("status", v)} defaultValue={form.getValues("status") || undefined}>
                 <SelectTrigger className="text-right"><SelectValue /></SelectTrigger>
                 <SelectContent dir="rtl">
-                  <SelectItem value="active">نشط</SelectItem>
-                  <SelectItem value="on_leave">في عطلة</SelectItem>
-                  <SelectItem value="retired">متقاعد</SelectItem>
-                  <SelectItem value="left">غادر</SelectItem>
+                  <SelectItem value="مباشر">مباشر</SelectItem>
+                  <SelectItem value="غير مباشر">غير مباشر</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">البريد الإلكتروني</Label>
-              <Input id="email" type="email" {...form.register("email")} className="text-right" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">رقم الهاتف</Label>
-              <Input id="phone" {...form.register("phone")} className="text-right" />
             </div>
           </div>
 
@@ -289,16 +275,12 @@ function EmployeeDialog({ employee }: { employee?: any }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="jobTitle">المسمى الوظيفي</Label>
-              <Input id="jobTitle" {...form.register("jobTitle")} className="text-right" />
+              <Label htmlFor="category">الصنف</Label>
+              <Input id="category" {...form.register("category")} className="text-right" />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="category">الصنف</Label>
-              <Input id="category" {...form.register("category")} className="text-right" />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="rank">الرتبة</Label>
               <Input id="rank" {...form.register("rank")} className="text-right" />
@@ -307,13 +289,13 @@ function EmployeeDialog({ employee }: { employee?: any }) {
               <Label htmlFor="position">الخطة</Label>
               <Input id="position" {...form.register("position")} className="text-right" />
             </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 border-b pb-4">
             <div className="space-y-2">
-              <Label htmlFor="startDate">تاريخ الانتداب</Label>
+              <Label htmlFor="startDate">تاريخ الإنتداب</Label>
               <Input id="startDate" type="date" {...form.register("startDate")} className="text-right" />
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="confirmationDate">تاريخ الترسيم</Label>
               <Input id="confirmationDate" type="date" {...form.register("confirmationDate")} className="text-right" />

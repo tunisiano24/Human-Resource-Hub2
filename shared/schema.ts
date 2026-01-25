@@ -16,22 +16,21 @@ export const employees = pgTable("employees", {
   employeeNumber: text("employee_number").unique(), // المعرف الوحيد
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
-  email: text("email").notNull(),
-  phone: text("phone"),
-  jobTitle: text("job_title").notNull(),
-  departmentId: integer("department_id"),
   gender: text("gender"), // الجنس
+  departmentId: integer("department_id"),
   category: text("category"), // الصنف
   rank: text("rank"), // الرتبة
   position: text("position"), // الخطة
   birthDate: timestamp("birth_date"), // تاريخ الولادة
   startDate: timestamp("start_date").notNull(), // تاريخ الانتداب
   confirmationDate: timestamp("confirmation_date"), // تاريخ الترسيم
-  nationalId: text("national_id"), // رقم الهوية الوطنية
-  status: text("status").default("active").notNull(), // الحالة: نشط، في عطلة، غادر، الخ
+  nationalId: text("national_id"), // رقم ب.ت.و
+  status: text("status").default("مباشر").notNull(), // الحالة: مباشر / غير مباشر
   isActive: boolean("is_active").default(true).notNull(),
   role: text("role").default("employee").notNull(), // admin, manager, employee
-  userId: text("user_id"), 
+  userId: text("user_id"),
+  email: text("email").notNull(), // Keeping for system/auth
+  phone: text("phone"), // Optional metadata
 });
 
 export const leaves = pgTable("leaves", {
