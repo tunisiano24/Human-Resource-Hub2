@@ -27,6 +27,12 @@ export default function Leaves() {
   const { data: allLeaves, isLoading: leavesLoading } = useLeaves();
   const { toast } = useToast();
 
+  // Filter employee for role check
+  const currentUserEmployee = allEmployees?.find(e => e.userId === user?.id);
+
+  // Filter announcements for current user (if needed in other contexts, but here for role)
+  const isAdmin = currentUserEmployee?.role === 'admin';
+
   const handleSearch = () => {
     if (!employeeNumber.trim()) {
       toast({ title: "خطأ", description: "يرجى إدخال المعرف الوحيد للموظف", variant: "destructive" });
@@ -260,7 +266,7 @@ export default function Leaves() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-left">
-                          {leave.status === 'pending' && user?.role === 'admin' && (
+                          {leave.status === 'pending' && isAdmin && (
                             <div className="flex gap-2">
                               <StatusButton leaveId={leave.id} status="approved" icon={<Check className="w-4 h-4" />} />
                               <StatusButton leaveId={leave.id} status="rejected" icon={<X className="w-4 h-4" />} />
