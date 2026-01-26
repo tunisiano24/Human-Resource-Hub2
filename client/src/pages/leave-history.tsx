@@ -1,0 +1,215 @@
+import { useState } from "react";
+import { useLeaves } from "@/hooks/use-leaves";
+import { useEmployees } from "@/hooks/use-employees";
+import { Layout } from "@/components/layout/layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Search, Calendar, User, FileText, Activity } from "lucide-react";
+import { type Employee } from "@shared/schema";
+import { format } from "date-fns";
+import { ar } from "date-fns/locale";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export default function LeaveHistory() {
+  const [employeeNumber, setEmployeeNumber] = useState("");
+  const [searchedEmployee, setSearchedEmployee] = useState<Employee | null>(null);
+  const { data: allEmployees } = useEmployees();
+  const { data: allLeaves } = useLeaves();
+  const { toast } = useToast();
+
+  const handleSearch = () => {
+    if (!employeeNumber.trim()) {
+      toast({ title: "خطأ", description: "يرجى إدخال المعرف الوحيد للموظف", variant: "destructive" });
+      return;
+    }
+    const emp = allEmployees?.find(e => e.employeeNumber === employeeNumber.trim());
+    if (emp) {
+      setSearchedEmployee(emp);
+    } else {
+      setSearchedEmployee(null);
+      toast({ title: "غير موجود", description: "لم يتم العثور على موظف بهذا المعرف", variant: "destructive" });
+    }
+  };
+
+  const employeeLeaves = searchedEmployee 
+    ? allLeaves?.filter(l => l.employeeId === searchedEmployee.id)
+    : [];
+
+  const vacationLeaves = employeeLeaves?.filter(l => l.type === 'vacation') || [];
+  const sickLeaves = employeeLeaves?.filter(l => l.type === 'sick') || [];
+
+  return (
+    <Layout>
+      <div className="flex flex-col gap-8 text-right" dir="rtl">
+        <div>
+          <h1 className="text-3xl font-bold font-display tracking-tight">سجل العطل</h1>
+          <p className="text-muted-foreground">البحث والاطلاع على سجل الإجازات السنوية والمرضية للموظفين.</p>
+        </div>
+
+        {/* بطاقة البحث */}
+        <Card className="border-primary/20 shadow-lg hover-elevate overflow-visible">
+          <CardHeader className="bg-primary/5 pb-4">
+            <CardTitle className="text-xl flex items-center gap-2">
+              <Search className="w-5 h-5 text-primary" />
+              البحث عن سجلات موظف
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="flex gap-4 max-w-md mx-auto sm:mx-0 flex-row-reverse">
+              <Input 
+                placeholder="أدخل المعرف الوحيد للموظف..." 
+                value={employeeNumber}
+                onChange={(e) => setEmployeeNumber(e.target.value)}
+                className="text-right"
+              />
+              <Button onClick={handleSearch} className="gap-2 shrink-0">
+                <Search className="w-4 h-4" />
+                بحث
+              </Button>
+            </div>
+
+            {searchedEmployee && (
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-top-4">
+                <div className="space-y-4">
+                  <h3 className="font-bold text-lg border-b pb-2 flex items-center gap-2">
+                    <User className="w-5 h-5 text-primary" />
+                    بيانات الموظف
+                  </h3>
+                  <div className="grid grid-cols-2 gap-y-2 text-sm">
+                    <span className="text-muted-foreground">الاسم واللقب:</span>
+                    <span className="font-medium">{searchedEmployee.firstName} {searchedEmployee.lastName}</span>
+                    <span className="text-muted-foreground">المعرف الوحيد:</span>
+                    <span className="font-mono">{searchedEmployee.employeeNumber}</span>
+                    <span className="text-muted-foreground">رقم ب.ت.و:</span>
+                    <span>{searchedEmployee.nationalId || "---"}</span>
+                    <span className="text-muted-foreground">الحالة:</span>
+                    <span>
+                      <Badge variant={searchedEmployee.status === 'مباشر' ? "default" : "secondary"}>
+                        {searchedEmployee.status}
+                      </Badge>
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-4">
+                  <h3 className="font-bold text-lg border-b pb-2 flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-primary" />
+                    تفاصيل التعيين
+                  </h3>
+                  <div className="grid grid-cols-2 gap-y-2 text-sm">
+                    <span className="text-muted-foreground">تاريخ الإنتداب:</span>
+                    <span>{format(new Date(searchedEmployee.startDate), "yyyy-MM-dd")}</span>
+                    <span className="text-muted-foreground">الصنف:</span>
+                    <span>{searchedEmployee.category || "---"}</span>
+                    <span className="text-muted-foreground">الرتبة:</span>
+                    <span>{searchedEmployee.rank || "---"}</span>
+                    <span className="text-muted-foreground">الخطة:</span>
+                    <span>{searchedEmployee.position || "---"}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {searchedEmployee && (
+          <div className="grid grid-cols-1 gap-8 animate-in fade-in delay-150">
+            {/* سجل الإجازات السنوية */}
+            <Card className="hover-elevate overflow-visible">
+              <CardHeader className="border-b bg-emerald-50/30">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-emerald-600" />
+                  سجل الإجازات السنوية
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/30">
+                      <TableHead className="text-right">من</TableHead>
+                      <TableHead className="text-right">إلى</TableHead>
+                      <TableHead className="text-right">السبب</TableHead>
+                      <TableHead className="text-right">الحالة</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {vacationLeaves.length > 0 ? vacationLeaves.map((leave) => (
+                      <TableRow key={leave.id} className="hover:bg-muted/10 transition-colors">
+                        <TableCell>{format(new Date(leave.startDate), "yyyy-MM-dd")}</TableCell>
+                        <TableCell>{format(new Date(leave.endDate), "yyyy-MM-dd")}</TableCell>
+                        <TableCell>{leave.reason}</TableCell>
+                        <TableCell>
+                          <Badge variant={
+                            leave.status === 'approved' ? 'default' : 
+                            leave.status === 'rejected' ? 'destructive' : 'secondary'
+                          }>
+                            {leave.status === 'approved' ? 'مقبولة' : 
+                             leave.status === 'rejected' ? 'مرفوضة' : 'قيد الانتظار'}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    )) : (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic">
+                          لا توجد إجازات سنوية مسجلة.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            {/* سجل الإجازات المرضية */}
+            <Card className="hover-elevate overflow-visible">
+              <CardHeader className="border-b bg-red-50/30">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Activity className="w-5 h-5 text-red-600" />
+                  سجل الإجازات المرضية
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/30">
+                      <TableHead className="text-right">من</TableHead>
+                      <TableHead className="text-right">إلى</TableHead>
+                      <TableHead className="text-right">السبب</TableHead>
+                      <TableHead className="text-right">الحالة</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {sickLeaves.length > 0 ? sickLeaves.map((leave) => (
+                      <TableRow key={leave.id} className="hover:bg-muted/10 transition-colors">
+                        <TableCell>{format(new Date(leave.startDate), "yyyy-MM-dd")}</TableCell>
+                        <TableCell>{format(new Date(leave.endDate), "yyyy-MM-dd")}</TableCell>
+                        <TableCell>{leave.reason}</TableCell>
+                        <TableCell>
+                          <Badge variant={
+                            leave.status === 'approved' ? 'default' : 
+                            leave.status === 'rejected' ? 'destructive' : 'secondary'
+                          }>
+                            {leave.status === 'approved' ? 'مقبولة' : 
+                             leave.status === 'rejected' ? 'مرفوضة' : 'قيد الانتظار'}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    )) : (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic">
+                          لا توجد إجازات مرضية مسجلة.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
+    </Layout>
+  );
+}

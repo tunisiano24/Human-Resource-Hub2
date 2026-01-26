@@ -13,6 +13,7 @@ import Attendance from "@/pages/attendance";
 import Performance from "@/pages/performance";
 import Announcements from "@/pages/announcements";
 import Leaves from "@/pages/leaves";
+import LeaveHistory from "@/pages/leave-history";
 import SettingsPage from "@/pages/settings";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
@@ -56,6 +57,9 @@ function Router() {
       </Route>
       <Route path="/leaves">
         <ProtectedRoute component={Leaves} />
+      </Route>
+      <Route path="/leave-history">
+        <ProtectedRoute component={LeaveHistory} />
       </Route>
       <Route path="/settings">
         <ProtectedRoute component={SettingsPage} />

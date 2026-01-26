@@ -11,7 +11,8 @@ import {
   Settings,
   Clock,
   Award,
-  Megaphone
+  Megaphone,
+  FileText
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -25,6 +26,7 @@ const navItems = [
   { label: "الحضور والانصراف", href: "/attendance", icon: Clock },
   { label: "تقييم الأداء", href: "/performance", icon: Award },
   { label: "الإجازات", href: "/leaves", icon: CalendarRange },
+  { label: "سجل العطل", href: "/leave-history", icon: FileText },
   { label: "الإعدادات", href: "/settings", icon: Settings },
 ];
 
