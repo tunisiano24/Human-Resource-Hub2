@@ -13,6 +13,13 @@ import { ar } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+const LEAVE_TYPES = [
+  { value: "vacation_annual", label: "عطلة إستراحة سنوية" },
+  { value: "exceptional", label: "عطلة إستثنائية" },
+  { value: "health", label: "عطلة لأسباب صحية (مرض أو ولادة أو أمومة)" },
+  { value: "compensatory", label: "عطلة تعويضية" }
+];
+
 export default function LeaveHistory() {
   const [employeeNumber, setEmployeeNumber] = useState("");
   const [searchedEmployee, setSearchedEmployee] = useState<Employee | null>(null);
@@ -34,12 +41,17 @@ export default function LeaveHistory() {
     }
   };
 
+  const getLeaveLabel = (type: string) => {
+    return LEAVE_TYPES.find(t => t.value === type)?.label || type;
+  };
+
   const employeeLeaves = searchedEmployee 
     ? allLeaves?.filter(l => l.employeeId === searchedEmployee.id)
     : [];
 
-  const vacationLeaves = employeeLeaves?.filter(l => l.type === 'vacation') || [];
-  const sickLeaves = employeeLeaves?.filter(l => l.type === 'sick') || [];
+  const vacationAnnualLeaves = employeeLeaves?.filter(l => l.type === 'vacation_annual') || [];
+  const healthLeaves = employeeLeaves?.filter(l => l.type === 'health') || [];
+  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'health'].includes(l.type)) || [];
 
   return (
     <Layout>
@@ -121,7 +133,7 @@ export default function LeaveHistory() {
               <CardHeader className="border-b bg-emerald-50/30">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <FileText className="w-5 h-5 text-emerald-600" />
-                  سجل الإجازات السنوية
+                  سجل عطل الإستراحة السنوية
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
@@ -135,7 +147,7 @@ export default function LeaveHistory() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {vacationLeaves.length > 0 ? vacationLeaves.map((leave) => (
+                    {vacationAnnualLeaves.length > 0 ? vacationAnnualLeaves.map((leave) => (
                       <TableRow key={leave.id} className="hover:bg-muted/10 transition-colors">
                         <TableCell>{format(new Date(leave.startDate), "yyyy-MM-dd")}</TableCell>
                         <TableCell>{format(new Date(leave.endDate), "yyyy-MM-dd")}</TableCell>
@@ -153,7 +165,7 @@ export default function LeaveHistory() {
                     )) : (
                       <TableRow>
                         <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic">
-                          لا توجد إجازات سنوية مسجلة.
+                          لا توجد عطل إستراحة سنوية مسجلة.
                         </TableCell>
                       </TableRow>
                     )}
@@ -162,12 +174,12 @@ export default function LeaveHistory() {
               </CardContent>
             </Card>
 
-            {/* سجل الإجازات المرضية */}
+            {/* سجل العطل الصحية */}
             <Card className="hover-elevate overflow-visible">
               <CardHeader className="border-b bg-red-50/30">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Activity className="w-5 h-5 text-red-600" />
-                  سجل الإجازات المرضية
+                  سجل العطل لأسباب صحية
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
@@ -181,7 +193,7 @@ export default function LeaveHistory() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {sickLeaves.length > 0 ? sickLeaves.map((leave) => (
+                    {healthLeaves.length > 0 ? healthLeaves.map((leave) => (
                       <TableRow key={leave.id} className="hover:bg-muted/10 transition-colors">
                         <TableCell>{format(new Date(leave.startDate), "yyyy-MM-dd")}</TableCell>
                         <TableCell>{format(new Date(leave.endDate), "yyyy-MM-dd")}</TableCell>
@@ -199,7 +211,53 @@ export default function LeaveHistory() {
                     )) : (
                       <TableRow>
                         <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic">
-                          لا توجد إجازات مرضية مسجلة.
+                          لا توجد عطل صحية مسجلة.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            {/* سجل العطل الأخرى */}
+            <Card className="hover-elevate overflow-visible">
+              <CardHeader className="border-b bg-amber-50/30">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-amber-600" />
+                  سجل العطل الاستثنائية والتعويضية
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/30">
+                      <TableHead className="text-right">من</TableHead>
+                      <TableHead className="text-right">إلى</TableHead>
+                      <TableHead className="text-right">النوع</TableHead>
+                      <TableHead className="text-right">الحالة</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {otherLeaves.length > 0 ? otherLeaves.map((leave) => (
+                      <TableRow key={leave.id} className="hover:bg-muted/10 transition-colors">
+                        <TableCell>{format(new Date(leave.startDate), "yyyy-MM-dd")}</TableCell>
+                        <TableCell>{format(new Date(leave.endDate), "yyyy-MM-dd")}</TableCell>
+                        <TableCell>{getLeaveLabel(leave.type)}</TableCell>
+                        <TableCell>
+                          <Badge variant={
+                            leave.status === 'approved' ? 'default' : 
+                            leave.status === 'rejected' ? 'destructive' : 'secondary'
+                          }>
+                            {leave.status === 'approved' ? 'مقبولة' : 
+                             leave.status === 'rejected' ? 'مرفوضة' : 'قيد الانتظار'}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    )) : (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic">
+                          لا توجد عطل إستثنائية أو تعويضية مسجلة.
                         </TableCell>
                       </TableRow>
                     )}

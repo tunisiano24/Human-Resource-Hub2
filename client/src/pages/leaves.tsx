@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Check, X } from "lucide-react";
+import { Loader2, Plus, Check, X, Search } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertLeaveSchema, type InsertLeave } from "@shared/schema";
@@ -17,6 +17,13 @@ import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+
+const LEAVE_TYPES = [
+  { value: "vacation_annual", label: "عطلة إستراحة سنوية" },
+  { value: "exceptional", label: "عطلة إستثنائية" },
+  { value: "health", label: "عطلة لأسباب صحية (مرض أو ولادة أو أمومة)" },
+  { value: "compensatory", label: "عطلة تعويضية" }
+];
 
 export default function Leaves() {
   const { user } = useAuth();
@@ -27,12 +34,16 @@ export default function Leaves() {
   const currentUserEmployee = allEmployees?.find(e => e.userId === user?.id);
   const isAdmin = currentUserEmployee?.role === 'admin' || user?.role === 'admin';
 
+  const getLeaveLabel = (type: string) => {
+    return LEAVE_TYPES.find(t => t.value === type)?.label || type;
+  };
+
   return (
     <Layout>
       <div className="flex flex-col gap-8 text-right" dir="rtl">
         <div>
           <h1 className="text-3xl font-bold font-display tracking-tight">إدارة الإجازات</h1>
-          <p className="text-muted-foreground">تتبع طلبات الإجازات السنوية والمرضية للموظفين.</p>
+          <p className="text-muted-foreground">تتبع طلبات الإجازات المختلفة للموظفين.</p>
         </div>
 
         <div className="space-y-4">
@@ -61,7 +72,7 @@ export default function Leaves() {
                         {allEmployees?.find(e => e.id === leave.employeeId)?.firstName} {allEmployees?.find(e => e.id === leave.employeeId)?.lastName}
                       </TableCell>
                       <TableCell className="text-right">
-                        {leave.type === 'sick' ? 'مرضية' : leave.type === 'vacation' ? 'سنوية' : 'أخرى'}
+                        {getLeaveLabel(leave.type)}
                       </TableCell>
                       <TableCell className="text-right text-muted-foreground">
                         {format(new Date(leave.startDate), "MMM d", { locale: ar })} - {format(new Date(leave.endDate), "MMM d", { locale: ar })}
@@ -119,6 +130,8 @@ function StatusButton({ leaveId, status, icon }: { leaveId: number, status: stri
 
 function LeaveDialog() {
   const [open, setOpen] = useState(false);
+  const [employeeNumber, setEmployeeNumber] = useState("");
+  const [selectedEmployee, setSelectedEmployee] = useState<{ id: number; name: string } | null>(null);
   const createLeave = useCreateLeave();
   const { data: employees } = useEmployees();
   const { user } = useAuth();
@@ -130,7 +143,7 @@ function LeaveDialog() {
     resolver: zodResolver(insertLeaveSchema),
     defaultValues: {
       employeeId: currentUserEmployee?.id || 0,
-      type: "vacation",
+      type: "vacation_annual",
       startDate: new Date(),
       endDate: new Date(),
       reason: "",
@@ -138,12 +151,30 @@ function LeaveDialog() {
     },
   });
 
+  const handleSearchEmployee = () => {
+    const emp = employees?.find(e => e.employeeNumber === employeeNumber.trim());
+    if (emp) {
+      setSelectedEmployee({ id: emp.id, name: `${emp.firstName} ${emp.lastName}` });
+      form.setValue("employeeId", emp.id);
+      toast({ title: "تم العثور على الموظف", description: `${emp.firstName} ${emp.lastName}` });
+    } else {
+      setSelectedEmployee(null);
+      toast({ title: "خطأ", description: "لم يتم العثور على موظف بهذا المعرف", variant: "destructive" });
+    }
+  };
+
   const onSubmit = async (data: InsertLeave) => {
+    if (data.employeeId === 0) {
+      toast({ title: "خطأ", description: "يرجى اختيار موظف أولاً", variant: "destructive" });
+      return;
+    }
     try {
       await createLeave.mutateAsync(data);
       toast({ title: "تم بنجاح", description: "تم إرسال طلب الإجازة" });
       setOpen(false);
       form.reset();
+      setSelectedEmployee(null);
+      setEmployeeNumber("");
     } catch (error) {
       toast({ title: "خطأ", description: "فشل في إرسال الطلب", variant: "destructive" });
     }
@@ -157,59 +188,67 @@ function LeaveDialog() {
           طلب إجازة
         </Button>
       </DialogTrigger>
-      <DialogContent className="text-right" dir="rtl">
+      <DialogContent className="text-right sm:max-w-[500px]" dir="rtl">
         <DialogHeader>
           <DialogTitle className="text-right">طلب إجازة جديد</DialogTitle>
         </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+        <div className="space-y-4 py-4">
           <div className="space-y-2 text-right">
-            <Label>الموظف</Label>
-            <Select 
-              onValueChange={(val) => form.setValue("employeeId", parseInt(val))}
-              defaultValue={currentUserEmployee?.id?.toString()}
-            >
-              <SelectTrigger className="text-right">
-                <SelectValue placeholder="اختر الموظف" />
-              </SelectTrigger>
-              <SelectContent dir="rtl">
-                {employees?.map((emp) => (
-                  <SelectItem key={emp.id} value={emp.id.toString()}>
-                    {emp.firstName} {emp.lastName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label>المعرف الوحيد للموظف</Label>
+            <div className="flex gap-2">
+              <Input 
+                value={employeeNumber}
+                onChange={(e) => setEmployeeNumber(e.target.value)}
+                placeholder="أدخل المعرف الوحيد..."
+                className="text-right"
+              />
+              <Button type="button" variant="outline" size="icon" onClick={handleSearchEmployee}>
+                <Search className="w-4 h-4" />
+              </Button>
+            </div>
+            {selectedEmployee && (
+              <p className="text-sm text-emerald-600 font-medium mt-1">
+                الموظف المختار: {selectedEmployee.name}
+              </p>
+            )}
           </div>
-          <div className="space-y-2 text-right">
-            <Label>نوع الإجازة</Label>
-            <Select onValueChange={(v) => form.setValue("type", v)} defaultValue="vacation">
-              <SelectTrigger className="text-right"><SelectValue /></SelectTrigger>
-              <SelectContent dir="rtl">
-                <SelectItem value="vacation">سنوية</SelectItem>
-                <SelectItem value="sick">مرضية</SelectItem>
-                <SelectItem value="personal">شخصية</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2 text-right">
-              <Label>تاريخ البدء</Label>
-              <Input type="date" {...form.register("startDate")} className="text-right" />
+              <Label>نوع الإجازة</Label>
+              <Select onValueChange={(v) => form.setValue("type", v)} defaultValue="vacation_annual">
+                <SelectTrigger className="text-right">
+                  <SelectValue placeholder="اختر نوع الإجازة" />
+                </SelectTrigger>
+                <SelectContent dir="rtl">
+                  {LEAVE_TYPES.map(type => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2 text-right">
+                <Label>تاريخ البدء</Label>
+                <Input type="date" {...form.register("startDate")} className="text-right" />
+              </div>
+              <div className="space-y-2 text-right">
+                <Label>تاريخ الانتهاء</Label>
+                <Input type="date" {...form.register("endDate")} className="text-right" />
+              </div>
             </div>
             <div className="space-y-2 text-right">
-              <Label>تاريخ الانتهاء</Label>
-              <Input type="date" {...form.register("endDate")} className="text-right" />
+              <Label>السبب</Label>
+              <Input {...form.register("reason")} className="text-right" placeholder="اكتب سبب طلب الإجازة..." />
             </div>
-          </div>
-          <div className="space-y-2 text-right">
-            <Label>السبب</Label>
-            <Input {...form.register("reason")} className="text-right" placeholder="اكتب سبب طلب الإجازة..." />
-          </div>
-          <Button type="submit" className="w-full h-11" disabled={createLeave.isPending}>
-            {createLeave.isPending && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
-            إرسال الطلب
-          </Button>
-        </form>
+            <Button type="submit" className="w-full h-11" disabled={createLeave.isPending}>
+              {createLeave.isPending && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
+              إرسال الطلب
+            </Button>
+          </form>
+        </div>
       </DialogContent>
     </Dialog>
   );
