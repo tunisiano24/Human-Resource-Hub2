@@ -132,7 +132,7 @@ function StatusButton({ leaveId, status, icon }: { leaveId: number, status: stri
 function LeaveDialog() {
   const [open, setOpen] = useState(false);
   const [employeeNumber, setEmployeeNumber] = useState("");
-  const [selectedEmployee, setSelectedEmployee] = useState<{ id: number; name: string; normalBalance: number; longBalance: number } | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<{ id: number; name: string; normalBalance: number; longBalance: number; annualBalance: number } | null>(null);
   const { data: allLeaves } = useLeaves();
   const createLeave = useCreateLeave();
   const { data: employees } = useEmployees();
@@ -158,6 +158,7 @@ function LeaveDialog() {
     if (emp) {
       // Calculate balances
       const currentYear = new Date().getFullYear();
+      const lastThreeYears = [currentYear, currentYear - 1, currentYear - 2];
       const employeeLeaves = allLeaves?.filter(l => l.employeeId === emp.id && l.status === 'approved') || [];
       
       const normalSickDays = employeeLeaves
@@ -168,11 +169,16 @@ function LeaveDialog() {
         .filter(l => l.type === 'health_long')
         .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
 
+      const annualLeaveDaysLast3Years = employeeLeaves
+        .filter(l => l.type === 'vacation_annual' && lastThreeYears.includes(new Date(l.startDate).getFullYear()))
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+
       setSelectedEmployee({ 
         id: emp.id, 
         name: `${emp.firstName} ${emp.lastName}`,
         normalBalance: 60 - normalSickDays,
-        longBalance: (5 * 365) - longSickDays 
+        longBalance: (5 * 365) - longSickDays,
+        annualBalance: 90 - annualLeaveDaysLast3Years
       });
       form.setValue("employeeId", emp.id);
       toast({ title: "تم العثور على الموظف", description: `${emp.firstName} ${emp.lastName}` });
@@ -199,6 +205,11 @@ function LeaveDialog() {
 
     if (data.type === 'health_long' && selectedEmployee && daysRequested > selectedEmployee.longBalance) {
       toast({ title: "خطأ في الرصيد", description: `رصيد المرض طويل الأمد المتبقي (${Math.floor(selectedEmployee.longBalance / 30)} شهر) لا يكفي`, variant: "destructive" });
+      return;
+    }
+
+    if (data.type === 'vacation_annual' && selectedEmployee && daysRequested > selectedEmployee.annualBalance) {
+      toast({ title: "خطأ في الرصيد", description: `رصيد العطلة السنوية للسنوات الـ3 الأخيرة المتبقي (${selectedEmployee.annualBalance} يوم) لا يكفي`, variant: "destructive" });
       return;
     }
 
@@ -247,12 +258,18 @@ function LeaveDialog() {
                 </p>
                 <div className="grid grid-cols-2 gap-2 text-xs bg-muted p-2 rounded-md">
                   <div>
+                    <span className="text-muted-foreground">رصيد السنوية (3 سنوات): </span>
+                    <span className={selectedEmployee.annualBalance < 5 ? "text-destructive font-bold" : "text-primary"}>
+                      {selectedEmployee.annualBalance} يوم
+                    </span>
+                  </div>
+                  <div>
                     <span className="text-muted-foreground">رصيد المرض العادي (السنة): </span>
                     <span className={selectedEmployee.normalBalance < 10 ? "text-destructive font-bold" : "text-primary"}>
                       {selectedEmployee.normalBalance} يوم
                     </span>
                   </div>
-                  <div>
+                  <div className="col-span-2 mt-1 pt-1 border-t border-border/50">
                     <span className="text-muted-foreground">رصيد المرض الطويل: </span>
                     <span className={selectedEmployee.longBalance < 30 ? "text-destructive font-bold" : "text-primary"}>
                       {Math.floor(selectedEmployee.longBalance / 30)} شهر و {selectedEmployee.longBalance % 30} يوم

@@ -24,7 +24,7 @@ const LEAVE_TYPES = [
 export default function LeaveHistory() {
   const [employeeNumber, setEmployeeNumber] = useState("");
   const [searchedEmployee, setSearchedEmployee] = useState<Employee | null>(null);
-  const [balances, setBalances] = useState<{ normal: number; long: number } | null>(null);
+  const [balances, setBalances] = useState<{ normal: number; long: number; annual: number } | null>(null);
   const { data: allEmployees } = useEmployees();
   const { data: allLeaves } = useLeaves();
   const { toast } = useToast();
@@ -40,6 +40,7 @@ export default function LeaveHistory() {
       
       // Calculate balances
       const currentYear = new Date().getFullYear();
+      const lastThreeYears = [currentYear, currentYear - 1, currentYear - 2];
       const employeeLeaves = allLeaves?.filter(l => l.employeeId === emp.id && l.status === 'approved') || [];
       
       const normalSickDays = employeeLeaves
@@ -50,9 +51,14 @@ export default function LeaveHistory() {
         .filter(l => l.type === 'health_long')
         .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
 
+      const annualLeaveDaysLast3Years = employeeLeaves
+        .filter(l => l.type === 'vacation_annual' && lastThreeYears.includes(new Date(l.startDate).getFullYear()))
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+
       setBalances({
         normal: 60 - normalSickDays,
-        long: (5 * 365) - longSickDays
+        long: (5 * 365) - longSickDays,
+        annual: 90 - annualLeaveDaysLast3Years
       });
     } else {
       setSearchedEmployee(null);
@@ -129,17 +135,21 @@ export default function LeaveHistory() {
                 <div className="space-y-4">
                   <h3 className="font-bold text-lg border-b pb-2 flex items-center gap-2">
                     <Calendar className="w-5 h-5 text-primary" />
-                    رصيد العطل المرضية
+                    رصيد العطل المتبقي
                   </h3>
                   {balances && (
                     <div className="grid grid-cols-1 gap-y-3 text-sm">
+                      <div className="flex justify-between items-center bg-blue-50 p-2 rounded-lg border border-blue-100">
+                        <span className="text-blue-800 font-medium">عطلة إستراحة (آخر 3 سنوات):</span>
+                        <Badge className="bg-blue-600">{balances.annual} يوم</Badge>
+                      </div>
                       <div className="flex justify-between items-center bg-emerald-50 p-2 rounded-lg border border-emerald-100">
                         <span className="text-emerald-800 font-medium">المرض العادي (المتبقي للسنة):</span>
                         <Badge className="bg-emerald-600">{balances.normal} يوم</Badge>
                       </div>
-                      <div className="flex justify-between items-center bg-blue-50 p-2 rounded-lg border border-blue-100">
-                        <span className="text-blue-800 font-medium">المرض طويل الأمد (المتبقي جملي):</span>
-                        <Badge className="bg-blue-600">
+                      <div className="flex justify-between items-center bg-red-50 p-2 rounded-lg border border-red-100">
+                        <span className="text-red-800 font-medium">المرض طويل الأمد (المتبقي جملي):</span>
+                        <Badge className="bg-red-600">
                           {Math.floor(balances.long / 30)} شهر و {balances.long % 30} يوم
                         </Badge>
                       </div>
