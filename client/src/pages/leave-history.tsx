@@ -16,13 +16,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 const LEAVE_TYPES = [
   { value: "vacation_annual", label: "عطلة إستراحة سنوية" },
   { value: "exceptional", label: "عطلة إستثنائية" },
-  { value: "health", label: "عطلة لأسباب صحية (مرض أو ولادة أو أمومة)" },
+  { value: "health_normal", label: "عطلة لأسباب صحية (مرض عادي)" },
+  { value: "health_long", label: "عطلة لأسباب صحية (مرض طويل الأمد)" },
   { value: "compensatory", label: "عطلة تعويضية" }
 ];
 
 export default function LeaveHistory() {
   const [employeeNumber, setEmployeeNumber] = useState("");
   const [searchedEmployee, setSearchedEmployee] = useState<Employee | null>(null);
+  const [balances, setBalances] = useState<{ normal: number; long: number } | null>(null);
   const { data: allEmployees } = useEmployees();
   const { data: allLeaves } = useLeaves();
   const { toast } = useToast();
@@ -35,8 +37,26 @@ export default function LeaveHistory() {
     const emp = allEmployees?.find(e => e.employeeNumber === employeeNumber.trim());
     if (emp) {
       setSearchedEmployee(emp);
+      
+      // Calculate balances
+      const currentYear = new Date().getFullYear();
+      const employeeLeaves = allLeaves?.filter(l => l.employeeId === emp.id && l.status === 'approved') || [];
+      
+      const normalSickDays = employeeLeaves
+        .filter(l => l.type === 'health_normal' && new Date(l.startDate).getFullYear() === currentYear)
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+        
+      const longSickDays = employeeLeaves
+        .filter(l => l.type === 'health_long')
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+
+      setBalances({
+        normal: 60 - normalSickDays,
+        long: (5 * 365) - longSickDays
+      });
     } else {
       setSearchedEmployee(null);
+      setBalances(null);
       toast({ title: "غير موجود", description: "لم يتم العثور على موظف بهذا المعرف", variant: "destructive" });
     }
   };
@@ -50,8 +70,9 @@ export default function LeaveHistory() {
     : [];
 
   const vacationAnnualLeaves = employeeLeaves?.filter(l => l.type === 'vacation_annual') || [];
-  const healthLeaves = employeeLeaves?.filter(l => l.type === 'health') || [];
-  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'health'].includes(l.type)) || [];
+  const healthNormalLeaves = employeeLeaves?.filter(l => l.type === 'health_normal') || [];
+  const healthLongLeaves = employeeLeaves?.filter(l => l.type === 'health_long') || [];
+  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'health_normal', 'health_long'].includes(l.type)) || [];
 
   return (
     <Layout>
@@ -108,18 +129,22 @@ export default function LeaveHistory() {
                 <div className="space-y-4">
                   <h3 className="font-bold text-lg border-b pb-2 flex items-center gap-2">
                     <Calendar className="w-5 h-5 text-primary" />
-                    تفاصيل التعيين
+                    رصيد العطل المرضية
                   </h3>
-                  <div className="grid grid-cols-2 gap-y-2 text-sm">
-                    <span className="text-muted-foreground">تاريخ الإنتداب:</span>
-                    <span>{format(new Date(searchedEmployee.startDate), "yyyy-MM-dd")}</span>
-                    <span className="text-muted-foreground">الصنف:</span>
-                    <span>{searchedEmployee.category || "---"}</span>
-                    <span className="text-muted-foreground">الرتبة:</span>
-                    <span>{searchedEmployee.rank || "---"}</span>
-                    <span className="text-muted-foreground">الخطة:</span>
-                    <span>{searchedEmployee.position || "---"}</span>
-                  </div>
+                  {balances && (
+                    <div className="grid grid-cols-1 gap-y-3 text-sm">
+                      <div className="flex justify-between items-center bg-emerald-50 p-2 rounded-lg border border-emerald-100">
+                        <span className="text-emerald-800 font-medium">المرض العادي (المتبقي للسنة):</span>
+                        <Badge className="bg-emerald-600">{balances.normal} يوم</Badge>
+                      </div>
+                      <div className="flex justify-between items-center bg-blue-50 p-2 rounded-lg border border-blue-100">
+                        <span className="text-blue-800 font-medium">المرض طويل الأمد (المتبقي جملي):</span>
+                        <Badge className="bg-blue-600">
+                          {Math.floor(balances.long / 30)} شهر و {balances.long % 30} يوم
+                        </Badge>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -179,7 +204,7 @@ export default function LeaveHistory() {
               <CardHeader className="border-b bg-red-50/30">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Activity className="w-5 h-5 text-red-600" />
-                  سجل العطل لأسباب صحية
+                  سجل العطل لأسباب صحية (عادي وطويل الأمد)
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
@@ -188,16 +213,20 @@ export default function LeaveHistory() {
                     <TableRow className="bg-muted/30">
                       <TableHead className="text-right">من</TableHead>
                       <TableHead className="text-right">إلى</TableHead>
-                      <TableHead className="text-right">السبب</TableHead>
+                      <TableHead className="text-right">النوع</TableHead>
                       <TableHead className="text-right">الحالة</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {healthLeaves.length > 0 ? healthLeaves.map((leave) => (
+                    {[...healthNormalLeaves, ...healthLongLeaves].length > 0 ? [...healthNormalLeaves, ...healthLongLeaves].map((leave) => (
                       <TableRow key={leave.id} className="hover:bg-muted/10 transition-colors">
                         <TableCell>{format(new Date(leave.startDate), "yyyy-MM-dd")}</TableCell>
                         <TableCell>{format(new Date(leave.endDate), "yyyy-MM-dd")}</TableCell>
-                        <TableCell>{leave.reason}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={leave.type === 'health_long' ? "border-red-500 text-red-600" : "border-blue-500 text-blue-600"}>
+                            {getLeaveLabel(leave.type)}
+                          </Badge>
+                        </TableCell>
                         <TableCell>
                           <Badge variant={
                             leave.status === 'approved' ? 'default' : 

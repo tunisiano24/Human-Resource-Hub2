@@ -21,7 +21,8 @@ import { useAuth } from "@/hooks/use-auth";
 const LEAVE_TYPES = [
   { value: "vacation_annual", label: "عطلة إستراحة سنوية" },
   { value: "exceptional", label: "عطلة إستثنائية" },
-  { value: "health", label: "عطلة لأسباب صحية (مرض أو ولادة أو أمومة)" },
+  { value: "health_normal", label: "عطلة لأسباب صحية (مرض عادي)" },
+  { value: "health_long", label: "عطلة لأسباب صحية (مرض طويل الأمد)" },
   { value: "compensatory", label: "عطلة تعويضية" }
 ];
 
@@ -131,7 +132,8 @@ function StatusButton({ leaveId, status, icon }: { leaveId: number, status: stri
 function LeaveDialog() {
   const [open, setOpen] = useState(false);
   const [employeeNumber, setEmployeeNumber] = useState("");
-  const [selectedEmployee, setSelectedEmployee] = useState<{ id: number; name: string } | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<{ id: number; name: string; normalBalance: number; longBalance: number } | null>(null);
+  const { data: allLeaves } = useLeaves();
   const createLeave = useCreateLeave();
   const { data: employees } = useEmployees();
   const { user } = useAuth();
@@ -154,7 +156,24 @@ function LeaveDialog() {
   const handleSearchEmployee = () => {
     const emp = employees?.find(e => e.employeeNumber === employeeNumber.trim());
     if (emp) {
-      setSelectedEmployee({ id: emp.id, name: `${emp.firstName} ${emp.lastName}` });
+      // Calculate balances
+      const currentYear = new Date().getFullYear();
+      const employeeLeaves = allLeaves?.filter(l => l.employeeId === emp.id && l.status === 'approved') || [];
+      
+      const normalSickDays = employeeLeaves
+        .filter(l => l.type === 'health_normal' && new Date(l.startDate).getFullYear() === currentYear)
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+        
+      const longSickDays = employeeLeaves
+        .filter(l => l.type === 'health_long')
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+
+      setSelectedEmployee({ 
+        id: emp.id, 
+        name: `${emp.firstName} ${emp.lastName}`,
+        normalBalance: 60 - normalSickDays,
+        longBalance: (5 * 365) - longSickDays 
+      });
       form.setValue("employeeId", emp.id);
       toast({ title: "تم العثور على الموظف", description: `${emp.firstName} ${emp.lastName}` });
     } else {
@@ -168,6 +187,21 @@ function LeaveDialog() {
       toast({ title: "خطأ", description: "يرجى اختيار موظف أولاً", variant: "destructive" });
       return;
     }
+
+    const start = new Date(data.startDate);
+    const end = new Date(data.endDate);
+    const daysRequested = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (data.type === 'health_normal' && selectedEmployee && daysRequested > selectedEmployee.normalBalance) {
+      toast({ title: "خطأ في الرصيد", description: `رصيد المرض العادي المتبقي (${selectedEmployee.normalBalance} يوم) لا يكفي`, variant: "destructive" });
+      return;
+    }
+
+    if (data.type === 'health_long' && selectedEmployee && daysRequested > selectedEmployee.longBalance) {
+      toast({ title: "خطأ في الرصيد", description: `رصيد المرض طويل الأمد المتبقي (${Math.floor(selectedEmployee.longBalance / 30)} شهر) لا يكفي`, variant: "destructive" });
+      return;
+    }
+
     try {
       await createLeave.mutateAsync(data);
       toast({ title: "تم بنجاح", description: "تم إرسال طلب الإجازة" });
@@ -207,9 +241,25 @@ function LeaveDialog() {
               </Button>
             </div>
             {selectedEmployee && (
-              <p className="text-sm text-emerald-600 font-medium mt-1">
-                الموظف المختار: {selectedEmployee.name}
-              </p>
+              <div className="space-y-1 mt-2">
+                <p className="text-sm text-emerald-600 font-medium">
+                  الموظف المختار: {selectedEmployee.name}
+                </p>
+                <div className="grid grid-cols-2 gap-2 text-xs bg-muted p-2 rounded-md">
+                  <div>
+                    <span className="text-muted-foreground">رصيد المرض العادي (السنة): </span>
+                    <span className={selectedEmployee.normalBalance < 10 ? "text-destructive font-bold" : "text-primary"}>
+                      {selectedEmployee.normalBalance} يوم
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">رصيد المرض الطويل: </span>
+                    <span className={selectedEmployee.longBalance < 30 ? "text-destructive font-bold" : "text-primary"}>
+                      {Math.floor(selectedEmployee.longBalance / 30)} شهر و {selectedEmployee.longBalance % 30} يوم
+                    </span>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
 
