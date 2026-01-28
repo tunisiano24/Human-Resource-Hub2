@@ -23,6 +23,7 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  role: varchar("role").default("employee").notNull(),
 });
 
 export type UpsertUser = typeof users.$inferInsert;
