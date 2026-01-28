@@ -44,7 +44,7 @@ export default function LeaveHistory() {
       const employeeLeaves = allLeaves?.filter(l => l.employeeId === emp.id && l.status === 'approved') || [];
       
       const normalSickDays = employeeLeaves
-        .filter(l => l.type === 'health_normal' && new Date(l.startDate).getFullYear() === currentYear)
+        .filter(l => (l.type === 'health_normal' || l.type === 'health') && new Date(l.startDate).getFullYear() === currentYear)
         .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
         
       const longSickDays = employeeLeaves
@@ -76,9 +76,9 @@ export default function LeaveHistory() {
     : [];
 
   const vacationAnnualLeaves = employeeLeaves?.filter(l => l.type === 'vacation_annual') || [];
-  const healthNormalLeaves = employeeLeaves?.filter(l => l.type === 'health_normal') || [];
+  const healthNormalLeaves = employeeLeaves?.filter(l => (l.type === 'health_normal' || l.type === 'health')) || [];
   const healthLongLeaves = employeeLeaves?.filter(l => l.type === 'health_long') || [];
-  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'health_normal', 'health_long'].includes(l.type)) || [];
+  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'health_normal', 'health_long', 'health'].includes(l.type)) || [];
 
   return (
     <Layout>
