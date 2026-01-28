@@ -54,3 +54,21 @@ export function useUpdateLeave() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [api.leaves.list.path] }),
   });
 }
+
+export function useUpdateLeaveStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: number, status: 'approved' | 'rejected' }) => {
+      const url = buildUrl(api.leaves.update.path, { id });
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to update leave status");
+      return api.leaves.update.responses[200].parse(await res.json());
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [api.leaves.list.path] }),
+  });
+}

@@ -1,6 +1,6 @@
 import { useLeaves, useUpdateLeaveStatus } from "@/hooks/use-leaves";
 import { useEmployees } from "@/hooks/use-employees";
-import Layout from "@/components/layout/layout";
+import { Layout } from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";

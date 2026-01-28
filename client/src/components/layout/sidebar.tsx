@@ -12,7 +12,8 @@ import {
   Clock,
   Award,
   Megaphone,
-  FileText
+  FileText,
+  Check
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
