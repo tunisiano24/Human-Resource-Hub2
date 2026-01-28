@@ -14,6 +14,7 @@ import Performance from "@/pages/performance";
 import Announcements from "@/pages/announcements";
 import Leaves from "@/pages/leaves";
 import LeaveHistory from "@/pages/leave-history";
+import LeaveApproval from "@/pages/leave-approval";
 import SettingsPage from "@/pages/settings";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
@@ -57,6 +58,9 @@ function Router() {
       </Route>
       <Route path="/leaves">
         <ProtectedRoute component={Leaves} />
+      </Route>
+      <Route path="/leave-approval">
+        <ProtectedRoute component={LeaveApproval} />
       </Route>
       <Route path="/leave-history">
         <ProtectedRoute component={LeaveHistory} />

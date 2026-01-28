@@ -26,6 +26,7 @@ const navItems = [
   { label: "الحضور والانصراف", href: "/attendance", icon: Clock },
   { label: "تقييم الأداء", href: "/performance", icon: Award },
   { label: "الإجازات", href: "/leaves", icon: CalendarRange },
+  { label: "الموافقة على الإجازات", href: "/leave-approval", icon: Check, isAdmin: true },
   { label: "سجل العطل", href: "/leave-history", icon: FileText },
   { label: "الإعدادات", href: "/settings", icon: Settings },
 ];
@@ -47,7 +48,7 @@ export function Sidebar() {
       </div>
 
       <div className="flex-1 py-6 px-4 space-y-1">
-        {navItems.map((item) => {
+        {navItems.filter(item => !item.isAdmin || user?.role === 'admin').map((item) => {
           const isActive = location === item.href;
           return (
             <Link key={item.href} href={item.href}>
