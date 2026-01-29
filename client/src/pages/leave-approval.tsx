@@ -13,8 +13,10 @@ import { Redirect } from "wouter";
 
 const LEAVE_TYPES: Record<string, string> = {
   "vacation_annual": "عطلة إستراحة سنوية",
+  "vacation": "عطلة إستراحة سنوية",
   "exceptional": "عطلة إستثنائية",
   "health_normal": "عطلة لأسباب صحية (مرض عادي)",
+  "health": "عطلة لأسباب صحية (مرض عادي)",
   "health_long": "عطلة لأسباب صحية (مرض طويل الأمد)",
   "compensatory": "عطلة تعويضية"
 };

@@ -15,8 +15,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const LEAVE_TYPES = [
   { value: "vacation_annual", label: "عطلة إستراحة سنوية" },
+  { value: "vacation", label: "عطلة إستراحة سنوية" },
   { value: "exceptional", label: "عطلة إستثنائية" },
   { value: "health_normal", label: "عطلة لأسباب صحية (مرض عادي)" },
+  { value: "health", label: "عطلة لأسباب صحية (مرض عادي)" },
   { value: "health_long", label: "عطلة لأسباب صحية (مرض طويل الأمد)" },
   { value: "compensatory", label: "عطلة تعويضية" }
 ];
