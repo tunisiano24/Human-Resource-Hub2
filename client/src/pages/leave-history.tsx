@@ -80,7 +80,7 @@ export default function LeaveHistory() {
   const vacationAnnualLeaves = employeeLeaves?.filter(l => l.type === 'vacation_annual' || l.type === 'vacation') || [];
   const healthNormalLeaves = employeeLeaves?.filter(l => (l.type === 'health_normal' || l.type === 'health')) || [];
   const healthLongLeaves = employeeLeaves?.filter(l => l.type === 'health_long') || [];
-  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'health_normal', 'health_long', 'health'].includes(l.type)) || [];
+  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'vacation', 'health_normal', 'health_long', 'health'].includes(l.type)) || [];
 
   return (
     <Layout>
