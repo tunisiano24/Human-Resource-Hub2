@@ -170,7 +170,7 @@ function LeaveDialog() {
         .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
 
       const annualLeaveDaysLast3Years = employeeLeaves
-        .filter(l => l.type === 'vacation_annual' && lastThreeYears.includes(new Date(l.startDate).getFullYear()))
+        .filter(l => (l.type === 'vacation_annual' || l.type === 'vacation') && lastThreeYears.includes(new Date(l.startDate).getFullYear()))
         .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
 
       setSelectedEmployee({ 
