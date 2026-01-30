@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 const LEAVE_TYPES = [
   { value: "vacation_annual", label: "عطلة إستراحة سنوية" },
   { value: "vacation", label: "عطلة إستراحة سنوية" },
+  { value: "unpaid", label: "عطلة دون أجر" },
   { value: "exceptional", label: "عطلة إستثنائية" },
   { value: "health_normal", label: "عطلة لأسباب صحية (مرض عادي)" },
   { value: "health", label: "عطلة لأسباب صحية (مرض عادي)" },
@@ -78,9 +79,10 @@ export default function LeaveHistory() {
     : [];
 
   const vacationAnnualLeaves = employeeLeaves?.filter(l => l.type === 'vacation_annual' || l.type === 'vacation') || [];
+  const unpaidLeaves = employeeLeaves?.filter(l => l.type === 'unpaid') || [];
   const healthNormalLeaves = employeeLeaves?.filter(l => (l.type === 'health_normal' || l.type === 'health')) || [];
   const healthLongLeaves = employeeLeaves?.filter(l => l.type === 'health_long') || [];
-  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'vacation', 'health_normal', 'health_long', 'health'].includes(l.type)) || [];
+  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'vacation', 'unpaid', 'health_normal', 'health_long', 'health'].includes(l.type)) || [];
 
   return (
     <Layout>
@@ -203,6 +205,52 @@ export default function LeaveHistory() {
                       <TableRow>
                         <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic">
                           لا توجد عطل إستراحة سنوية مسجلة.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            {/* سجل العطل دون أجر */}
+            <Card className="hover-elevate overflow-visible">
+              <CardHeader className="border-b bg-gray-50/30">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-gray-600" />
+                  سجل العطل دون أجر
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/30">
+                      <TableHead className="text-right">من</TableHead>
+                      <TableHead className="text-right">إلى</TableHead>
+                      <TableHead className="text-right">السبب</TableHead>
+                      <TableHead className="text-right">الحالة</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {unpaidLeaves.length > 0 ? unpaidLeaves.map((leave) => (
+                      <TableRow key={leave.id} className="hover:bg-muted/10 transition-colors">
+                        <TableCell>{format(new Date(leave.startDate), "yyyy-MM-dd")}</TableCell>
+                        <TableCell>{format(new Date(leave.endDate), "yyyy-MM-dd")}</TableCell>
+                        <TableCell>{leave.reason}</TableCell>
+                        <TableCell>
+                          <Badge variant={
+                            leave.status === 'approved' ? 'default' : 
+                            leave.status === 'rejected' ? 'destructive' : 'secondary'
+                          }>
+                            {leave.status === 'approved' ? 'مقبولة' : 
+                             leave.status === 'rejected' ? 'مرفوضة' : 'قيد الانتظار'}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    )) : (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center py-12 text-muted-foreground italic">
+                          لا توجد عطل دون أجر مسجلة.
                         </TableCell>
                       </TableRow>
                     )}

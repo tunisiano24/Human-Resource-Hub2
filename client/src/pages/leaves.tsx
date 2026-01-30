@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/use-auth";
 const LEAVE_TYPES = [
   { value: "vacation_annual", label: "عطلة إستراحة سنوية" },
   { value: "vacation", label: "عطلة إستراحة سنوية" },
+  { value: "unpaid", label: "عطلة دون أجر" },
   { value: "exceptional", label: "عطلة إستثنائية" },
   { value: "health_normal", label: "عطلة لأسباب صحية (مرض عادي)" },
   { value: "health", label: "عطلة لأسباب صحية (مرض عادي)" },
