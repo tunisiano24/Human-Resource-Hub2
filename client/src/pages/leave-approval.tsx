@@ -16,6 +16,7 @@ const LEAVE_TYPES: Record<string, string> = {
   "vacation": "عطلة إستراحة سنوية",
   "unpaid": "عطلة دون أجر",
   "exceptional": "عطلة إستثنائية",
+  "maternity": "عطلة ولادة وأمومة",
   "health_normal": "عطلة لأسباب صحية (مرض عادي)",
   "health": "عطلة لأسباب صحية (مرض عادي)",
   "health_long": "عطلة لأسباب صحية (مرض طويل الأمد)",

@@ -23,6 +23,7 @@ const LEAVE_TYPES = [
   { value: "vacation", label: "عطلة إستراحة سنوية" },
   { value: "unpaid", label: "عطلة دون أجر" },
   { value: "exceptional", label: "عطلة إستثنائية" },
+  { value: "maternity", label: "عطلة ولادة وأمومة" },
   { value: "health_normal", label: "عطلة لأسباب صحية (مرض عادي)" },
   { value: "health", label: "عطلة لأسباب صحية (مرض عادي)" },
   { value: "health_long", label: "عطلة لأسباب صحية (مرض طويل الأمد)" },

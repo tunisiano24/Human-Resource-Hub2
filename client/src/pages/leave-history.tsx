@@ -18,6 +18,7 @@ const LEAVE_TYPES = [
   { value: "vacation", label: "عطلة إستراحة سنوية" },
   { value: "unpaid", label: "عطلة دون أجر" },
   { value: "exceptional", label: "عطلة إستثنائية" },
+  { value: "maternity", label: "عطلة ولادة وأمومة" },
   { value: "health_normal", label: "عطلة لأسباب صحية (مرض عادي)" },
   { value: "health", label: "عطلة لأسباب صحية (مرض عادي)" },
   { value: "health_long", label: "عطلة لأسباب صحية (مرض طويل الأمد)" },
@@ -80,9 +81,10 @@ export default function LeaveHistory() {
 
   const vacationAnnualLeaves = employeeLeaves?.filter(l => l.type === 'vacation_annual' || l.type === 'vacation') || [];
   const unpaidLeaves = employeeLeaves?.filter(l => l.type === 'unpaid') || [];
+  const maternityLeaves = employeeLeaves?.filter(l => l.type === 'maternity') || [];
   const healthNormalLeaves = employeeLeaves?.filter(l => (l.type === 'health_normal' || l.type === 'health')) || [];
   const healthLongLeaves = employeeLeaves?.filter(l => l.type === 'health_long') || [];
-  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'vacation', 'unpaid', 'health_normal', 'health_long', 'health'].includes(l.type)) || [];
+  const otherLeaves = employeeLeaves?.filter(l => !['vacation_annual', 'vacation', 'unpaid', 'maternity', 'health_normal', 'health_long', 'health'].includes(l.type)) || [];
 
   return (
     <Layout>
