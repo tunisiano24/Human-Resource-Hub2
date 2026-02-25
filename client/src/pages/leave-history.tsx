@@ -64,7 +64,7 @@ export default function LeaveHistory() {
         .filter(l => (l.type === 'vacation_annual' || l.type === 'vacation') && lastThreeYears.includes(new Date(l.startDate).getFullYear()))
         .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
 
-      const annualByYear = lastThreeYears.map(year => {
+      const annualByYear = lastThreeYears.slice().reverse().map(year => {
         const used = employeeLeaves
           .filter(l => (l.type === 'vacation_annual' || l.type === 'vacation') && new Date(l.startDate).getFullYear() === year)
           .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
