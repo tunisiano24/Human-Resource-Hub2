@@ -28,7 +28,12 @@ const LEAVE_TYPES = [
 export default function LeaveHistory() {
   const [employeeNumber, setEmployeeNumber] = useState("");
   const [searchedEmployee, setSearchedEmployee] = useState<Employee | null>(null);
-  const [balances, setBalances] = useState<{ normal: number; long: number; annual: number } | null>(null);
+  const [balances, setBalances] = useState<{ 
+    normal: number; 
+    long: number; 
+    annual: number;
+    annualByYear: { year: number; used: number; total: number; remaining: number }[];
+  } | null>(null);
   const { data: allEmployees } = useEmployees();
   const { data: allLeaves } = useLeaves();
   const { toast } = useToast();
@@ -59,10 +64,23 @@ export default function LeaveHistory() {
         .filter(l => (l.type === 'vacation_annual' || l.type === 'vacation') && lastThreeYears.includes(new Date(l.startDate).getFullYear()))
         .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
 
+      const annualByYear = lastThreeYears.map(year => {
+        const used = employeeLeaves
+          .filter(l => (l.type === 'vacation_annual' || l.type === 'vacation') && new Date(l.startDate).getFullYear() === year)
+          .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+        return {
+          year,
+          used,
+          total: 30,
+          remaining: Math.max(0, 30 - used)
+        };
+      });
+
       setBalances({
         normal: 60 - normalSickDays,
         long: (5 * 365) - longSickDays,
-        annual: 90 - annualLeaveDaysLast3Years
+        annual: 90 - annualLeaveDaysLast3Years,
+        annualByYear
       });
     } else {
       setSearchedEmployee(null);
@@ -145,10 +163,23 @@ export default function LeaveHistory() {
                   </h3>
                   {balances && (
                     <div className="grid grid-cols-1 gap-y-3 text-sm">
-                      <div className="flex justify-between items-center bg-blue-50 p-2 rounded-lg border border-blue-100">
-                        <span className="text-blue-800 font-medium">عطلة إستراحة (آخر 3 سنوات):</span>
-                        <Badge className="bg-blue-600">{balances.annual} يوم</Badge>
+                      <div className="space-y-2">
+                        <span className="text-blue-800 font-medium block mb-1">تفاصيل عطلة الإستراحة (آخر 3 سنوات):</span>
+                        <div className="grid grid-cols-3 gap-2">
+                          {balances.annualByYear.map((item) => (
+                            <div key={item.year} className="bg-blue-50 p-2 rounded border border-blue-100 text-center">
+                              <div className="text-[10px] text-blue-600 font-bold">{item.year}</div>
+                              <div className="text-sm font-bold text-blue-800">{item.remaining} يوم</div>
+                              <div className="text-[10px] text-muted-foreground italic">مستهلك: {item.used}</div>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex justify-between items-center bg-blue-600 p-2 rounded-lg text-white mt-1">
+                          <span className="font-bold">الرصيد الجملي المتبقي:</span>
+                          <span className="text-lg font-black">{balances.annual} يوم</span>
+                        </div>
                       </div>
+
                       <div className="flex justify-between items-center bg-emerald-50 p-2 rounded-lg border border-emerald-100">
                         <span className="text-emerald-800 font-medium">المرض العادي (المتبقي للسنة):</span>
                         <Badge className="bg-emerald-600">{balances.normal} يوم</Badge>
