@@ -73,6 +73,8 @@ export default function Employees() {
               <TableRow className="hover:bg-transparent">
                 <TableHead className="text-right">المعرف</TableHead>
                 <TableHead className="text-right">الاسم واللقب</TableHead>
+                <TableHead className="text-right">تاريخ الانتداب</TableHead>
+                <TableHead className="text-right">تاريخ الترسيم</TableHead>
                 <TableHead className="text-right">الجنس</TableHead>
                 <TableHead className="text-right">القسم</TableHead>
                 <TableHead className="text-right">الصنف</TableHead>
@@ -88,6 +90,12 @@ export default function Employees() {
                   <TableCell className="text-right font-mono text-xs">{employee.employeeNumber || '---'}</TableCell>
                   <TableCell className="text-right font-medium">
                     {employee.firstName} {employee.lastName}
+                  </TableCell>
+                  <TableCell className="text-right text-sm">
+                    {employee.startDate ? format(new Date(employee.startDate), "yyyy-MM-dd") : '---'}
+                  </TableCell>
+                  <TableCell className="text-right text-sm">
+                    {employee.confirmationDate ? format(new Date(employee.confirmationDate), "yyyy-MM-dd") : '---'}
                   </TableCell>
                   <TableCell className="text-right text-sm">
                     {employee.gender === 'male' ? "ذكر" : employee.gender === 'female' ? "أنثى" : "---"}
