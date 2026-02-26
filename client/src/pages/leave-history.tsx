@@ -76,11 +76,27 @@ export default function LeaveHistory() {
         };
       });
 
+      // Recalculate remaining balances correctly by year, starting from the oldest year
+      // But the user wants the "consumption" (used) to be deducted from the oldest year first
+      // Total allowed in 3 years is 90 days.
+      let totalUsed = annualLeaveDaysLast3Years;
+      const optimizedAnnualByYear = lastThreeYears.slice().reverse().map(year => {
+        const yearTotal = 30;
+        const yearUsed = Math.min(yearTotal, totalUsed);
+        totalUsed -= yearUsed;
+        return {
+          year,
+          used: yearUsed,
+          total: yearTotal,
+          remaining: yearTotal - yearUsed
+        };
+      });
+
       setBalances({
         normal: 60 - normalSickDays,
         long: (5 * 365) - longSickDays,
         annual: 90 - annualLeaveDaysLast3Years,
-        annualByYear
+        annualByYear: optimizedAnnualByYear
       });
     } else {
       setSearchedEmployee(null);
