@@ -30,7 +30,10 @@ export default function LeaveApproval() {
   const updateStatus = useUpdateLeaveStatus();
   const { toast } = useToast();
 
-  if (!user || user.role !== 'admin') {
+  const currentUserEmployee = employees?.find(e => e.userId === user?.id);
+  const isAdmin = user?.role === 'admin' || currentUserEmployee?.role === 'admin';
+
+  if (!user || !isAdmin) {
     return <Redirect to="/" />;
   }
 

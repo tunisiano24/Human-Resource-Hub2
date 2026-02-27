@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useEmployees } from "@/hooks/use-employees";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -35,7 +36,11 @@ const navItems = [
 export function Sidebar() {
   const [location] = useLocation();
   const { user, logout } = useAuth();
+  const { data: employees } = useEmployees();
   const [open, setOpen] = useState(false);
+
+  const currentUserEmployee = employees?.find(e => e.userId === user?.id);
+  const isAdmin = user?.role === 'admin' || currentUserEmployee?.role === 'admin';
 
   const NavContent = () => (
     <div className="flex flex-col h-full bg-card/50 backdrop-blur-xl text-right">
@@ -49,7 +54,7 @@ export function Sidebar() {
       </div>
 
       <div className="flex-1 py-6 px-4 space-y-1">
-        {navItems.filter(item => !item.isAdmin || user?.role === 'admin').map((item) => {
+        {navItems.filter(item => !item.isAdmin || isAdmin).map((item) => {
           const isActive = location === item.href;
           return (
             <Link key={item.href} href={item.href}>

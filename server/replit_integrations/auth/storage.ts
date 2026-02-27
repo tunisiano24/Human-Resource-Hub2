@@ -12,6 +12,16 @@ export interface IAuthStorage {
 class AuthStorage implements IAuthStorage {
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
+    if (user) {
+      const [employee] = await db
+        .select()
+        .from(employees)
+        .where(eq(employees.userId, user.id));
+      
+      if (employee && employee.role === 'admin') {
+        user.role = 'admin';
+      }
+    }
     return user;
   }
 
