@@ -10,26 +10,86 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Search, Pencil, Trash2, Mail, Phone } from "lucide-react";
+import { Loader2, Plus, Search, Pencil, Trash2, Mail, Phone, Printer, Download, FilterX } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertEmployeeSchema, type InsertEmployee } from "@shared/schema";
 import { z } from "zod";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function Employees() {
   const [search, setSearch] = useState("");
+  const [deptFilter, setDeptFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [genderFilter, setGenderFilter] = useState<string>("all");
+  
   const { data: employees, isLoading } = useEmployees({ search });
   const { data: departments } = useDepartments();
   const deleteEmployee = useDeleteEmployee();
   const { toast } = useToast();
 
-  const filteredEmployees = employees?.filter(e => 
-    e.firstName.toLowerCase().includes(search.toLowerCase()) || 
-    e.lastName.toLowerCase().includes(search.toLowerCase()) ||
-    e.email.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredEmployees = employees?.filter(e => {
+    const matchesSearch = 
+      e.firstName.toLowerCase().includes(search.toLowerCase()) || 
+      e.lastName.toLowerCase().includes(search.toLowerCase()) ||
+      e.email.toLowerCase().includes(search.toLowerCase()) ||
+      (e.employeeNumber && e.employeeNumber.includes(search));
+    
+    const matchesDept = deptFilter === "all" || e.departmentId?.toString() === deptFilter;
+    const matchesStatus = statusFilter === "all" || e.status === statusFilter;
+    const matchesGender = genderFilter === "all" || e.gender === genderFilter;
+
+    return matchesSearch && matchesDept && matchesStatus && matchesGender;
+  });
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleExportCSV = () => {
+    if (!filteredEmployees) return;
+    
+    const headers = ["المعرف", "الاسم", "اللقب", "تاريخ الانتداب", "تاريخ الترسيم", "الجنس", "القسم", "الصنف", "الرتبة", "الخطة", "الحالة"];
+    const csvContent = [
+      headers.join(","),
+      ...filteredEmployees.map(e => [
+        e.employeeNumber || "",
+        e.firstName,
+        e.lastName,
+        e.startDate ? format(new Date(e.startDate), "yyyy-MM-dd") : "",
+        e.confirmationDate ? format(new Date(e.confirmationDate), "yyyy-MM-dd") : "",
+        e.gender === 'male' ? "ذكر" : "أنثى",
+        departments?.find(d => d.id === e.departmentId)?.name || "",
+        e.category || "",
+        e.rank || "",
+        e.position || "",
+        e.status
+      ].map(field => `"${field}"`).join(","))
+    ].join("\n");
+
+    const blob = new Blob(["\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `employees_${format(new Date(), "yyyy-MM-dd")}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const resetFilters = () => {
+    setSearch("");
+    setDeptFilter("all");
+    setStatusFilter("all");
+    setGenderFilter("all");
+  };
 
   const handleDelete = async (id: number) => {
     if (confirm("Are you sure you want to delete this employee?")) {
@@ -44,24 +104,84 @@ export default function Employees() {
 
   return (
     <Layout>
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-right flex-row-reverse">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-right flex-row-reverse print:hidden">
         <div className="text-right">
           <h1 className="text-3xl font-bold font-display">الموظفون</h1>
           <p className="text-muted-foreground">إدارة أعضاء فريقك وأدوارهم.</p>
         </div>
-        <EmployeeDialog />
+        <div className="flex gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="gap-2">
+                <Download className="w-4 h-4" />
+                تصدير
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleExportCSV} className="text-right flex justify-end gap-2">
+                <span>تصدير CSV</span>
+                <Download className="w-4 h-4" />
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button variant="outline" onClick={handlePrint} className="gap-2">
+            <Printer className="w-4 h-4" />
+            طباعة
+          </Button>
+          <EmployeeDialog />
+        </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-border/50 overflow-hidden text-right">
-        <div className="p-4 border-b border-border/50 flex gap-4 bg-muted/20 flex-row-reverse">
+      <div className="bg-white rounded-2xl shadow-sm border border-border/50 overflow-hidden text-right print:shadow-none print:border-none">
+        <div className="p-4 border-b border-border/50 flex flex-wrap gap-4 bg-muted/20 flex-row-reverse print:hidden">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="البحث عن الموظفين..." 
+              placeholder="البحث بالاسم أو المعرف..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pr-9 bg-white text-right"
             />
+          </div>
+          
+          <div className="flex gap-2 flex-wrap flex-row-reverse">
+            <Select value={deptFilter} onValueChange={setDeptFilter}>
+              <SelectTrigger className="w-[150px] bg-white text-right">
+                <SelectValue placeholder="القسم" />
+              </SelectTrigger>
+              <SelectContent dir="rtl">
+                <SelectItem value="all">كل الأقسام</SelectItem>
+                {departments?.map(dept => (
+                  <SelectItem key={dept.id} value={dept.id.toString()}>{dept.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[130px] bg-white text-right">
+                <SelectValue placeholder="الحالة" />
+              </SelectTrigger>
+              <SelectContent dir="rtl">
+                <SelectItem value="all">كل الحالات</SelectItem>
+                <SelectItem value="مباشر">مباشر</SelectItem>
+                <SelectItem value="غير مباشر">غير مباشر</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select value={genderFilter} onValueChange={setGenderFilter}>
+              <SelectTrigger className="w-[120px] bg-white text-right">
+                <SelectValue placeholder="الجنس" />
+              </SelectTrigger>
+              <SelectContent dir="rtl">
+                <SelectItem value="all">الكل</SelectItem>
+                <SelectItem value="male">ذكر</SelectItem>
+                <SelectItem value="female">أنثى</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Button variant="ghost" size="icon" onClick={resetFilters} title="مسح الفلاتر">
+              <FilterX className="w-4 h-4" />
+            </Button>
           </div>
         </div>
 
@@ -81,7 +201,7 @@ export default function Employees() {
                 <TableHead className="text-right">الرتبة</TableHead>
                 <TableHead className="text-right">الخطة</TableHead>
                 <TableHead className="text-right">الحالة</TableHead>
-                <TableHead className="text-left">الإجراءات</TableHead>
+                <TableHead className="text-left print:hidden">الإجراءات</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -109,11 +229,11 @@ export default function Employees() {
                   <TableCell className="text-right text-sm">{employee.rank || '---'}</TableCell>
                   <TableCell className="text-right text-sm">{employee.position || '---'}</TableCell>
                   <TableCell className="text-right">
-                    <Badge variant={employee.status === 'مباشر' ? "default" : "secondary"} className={employee.status === 'مباشر' ? "bg-emerald-500 hover:bg-emerald-600" : ""}>
+                    <Badge variant={employee.status === 'مباشر' ? "default" : "secondary"} className={employee.status === 'مباشر' ? "bg-emerald-500 hover:bg-emerald-600 print:bg-transparent print:text-black print:border print:border-black" : ""}>
                       {employee.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-left">
+                  <TableCell className="text-left print:hidden">
                     <div className="flex justify-start gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <EmployeeDialog employee={employee} />
                       <Button 
