@@ -1,4 +1,5 @@
 import { users, type User, type UpsertUser } from "@shared/models/auth";
+import { employees } from "@shared/schema";
 import { db } from "../../db";
 import { eq } from "drizzle-orm";
 
