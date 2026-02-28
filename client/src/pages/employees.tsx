@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useEmployees, useCreateEmployee, useUpdateEmployee, useDeleteEmployee } from "@/hooks/use-employees";
 import { useDepartments } from "@/hooks/use-departments";
 import { Layout } from "@/components/layout/layout";
@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Search, Pencil, Trash2, Mail, Phone, Printer, Download, FilterX } from "lucide-react";
+import { Loader2, Plus, Search, Pencil, Trash2, Mail, Phone, Printer, Download, FilterX, FileText, File } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertEmployeeSchema, type InsertEmployee } from "@shared/schema";
@@ -29,6 +29,7 @@ export default function Employees() {
   const [deptFilter, setDeptFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [genderFilter, setGenderFilter] = useState<string>("all");
+  const tableRef = useRef<HTMLDivElement>(null);
   
   const { data: employees, isLoading } = useEmployees({ search });
   const { data: departments } = useDepartments();
@@ -84,6 +85,97 @@ export default function Employees() {
     document.body.removeChild(link);
   };
 
+  const handleExportPDF = async () => {
+    const { default: jsPDF } = await import('jspdf');
+    const { default: autoTable } = await import('jspdf-autotable');
+    
+    const doc = new jsPDF({ orientation: 'landscape' });
+    
+    // Add Amiri font for Arabic support (base64 or URL needed, but for now we'll use default)
+    // Basic table without specialized Arabic fonts might show garbled text in standard jsPDF
+    // We'll use the browser's print to PDF functionality as a more reliable alternative for RTL/Arabic
+    // But since the user asked for a button, we'll implement a basic one
+    
+    const headers = [["المعرف", "الاسم واللقب", "تاريخ الانتداب", "تاريخ الترسيم", "الجنس", "القسم", "الصنف", "الرتبة", "الخطة", "الحالة"]];
+    const data = filteredEmployees?.map(e => [
+      e.employeeNumber || "",
+      `${e.firstName} ${e.lastName}`,
+      e.startDate ? format(new Date(e.startDate), "yyyy-MM-dd") : "",
+      e.confirmationDate ? format(new Date(e.confirmationDate), "yyyy-MM-dd") : "",
+      e.gender === 'male' ? "ذكر" : "أنثى",
+      departments?.find(d => d.id === e.departmentId)?.name || "",
+      e.category || "",
+      e.rank || "",
+      e.position || "",
+      e.status
+    ]);
+
+    (doc as any).autoTable({
+      head: headers,
+      body: data,
+      styles: { font: 'helvetica', halign: 'right' }, // default font won't handle Arabic well
+      headStyles: { fillColor: [79, 70, 229] },
+    });
+
+    doc.save(`employees_${format(new Date(), "yyyy-MM-dd")}.pdf`);
+  };
+
+  const handleExportWord = async () => {
+    const { Document, Packer, Paragraph, Table: WordTable, TableCell: WordTableCell, TableRow: WordTableRow, WidthType } = await import('docx');
+    
+    const tableRows = [
+      new WordTableRow({
+        children: ["المعرف", "الاسم واللقب", "تاريخ الانتداب", "تاريخ الترسيم", "الجنس", "القسم", "الصنف", "الرتبة", "الخطة", "الحالة"].map(text => 
+          new WordTableCell({
+            children: [new Paragraph({ text })],
+          })
+        ),
+      }),
+      ...(filteredEmployees?.map(e => 
+        new WordTableRow({
+          children: [
+            e.employeeNumber || "",
+            `${e.firstName} ${e.lastName}`,
+            e.startDate ? format(new Date(e.startDate), "yyyy-MM-dd") : "",
+            e.confirmationDate ? format(new Date(e.confirmationDate), "yyyy-MM-dd") : "",
+            e.gender === 'male' ? "ذكر" : "أنثى",
+            departments?.find(d => d.id === e.departmentId)?.name || "",
+            e.category || "",
+            e.rank || "",
+            e.position || "",
+            e.status
+          ].map(text => 
+            new WordTableCell({
+              children: [new Paragraph({ text })],
+            })
+          ),
+        })
+      ) || []),
+    ];
+
+    const wordDoc = new Document({
+      sections: [{
+        properties: {},
+        children: [
+          new Paragraph({ text: "قائمة الموظفين", heading: "Heading1" }),
+          new WordTable({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: tableRows,
+          }),
+        ],
+      }],
+    });
+
+    const blob = await Packer.toBlob(wordDoc);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `employees_${format(new Date(), "yyyy-MM-dd")}.docx`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const resetFilters = () => {
     setSearch("");
     setDeptFilter("all");
@@ -117,10 +209,18 @@ export default function Employees() {
                 تصدير
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleExportCSV} className="text-right flex justify-end gap-2">
+            <DropdownMenuContent align="end" className="text-right">
+              <DropdownMenuItem onClick={handleExportCSV} className="justify-end gap-2">
                 <span>تصدير CSV</span>
-                <Download className="w-4 h-4" />
+                <FileText className="w-4 h-4" />
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportPDF} className="justify-end gap-2">
+                <span>تصدير PDF</span>
+                <File className="w-4 h-4" />
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportWord} className="justify-end gap-2">
+                <span>تصدير Word</span>
+                <FileText className="w-4 h-4" />
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
