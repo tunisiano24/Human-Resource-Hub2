@@ -30,6 +30,7 @@ const navItems = [
   { label: "الإجازات", href: "/leaves", icon: CalendarRange },
   { label: "الموافقة على الإجازات", href: "/leave-approval", icon: Check, isAdmin: true },
   { label: "سجل العطل", href: "/leave-history", icon: FileText },
+  { label: "المستخدمين", href: "/users", icon: Users, isAdmin: true },
   { label: "الإعدادات", href: "/settings", icon: Settings },
 ];
 

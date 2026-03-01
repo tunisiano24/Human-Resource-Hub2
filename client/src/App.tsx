@@ -16,6 +16,7 @@ import Leaves from "@/pages/leaves";
 import LeaveHistory from "@/pages/leave-history";
 import LeaveApproval from "@/pages/leave-approval";
 import SettingsPage from "@/pages/settings";
+import UsersPage from "@/pages/users";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, isLoading } = useAuth();
@@ -67,6 +68,9 @@ function Router() {
       </Route>
       <Route path="/settings">
         <ProtectedRoute component={SettingsPage} />
+      </Route>
+      <Route path="/users">
+        <ProtectedRoute component={UsersPage} />
       </Route>
 
       <Route component={NotFound} />

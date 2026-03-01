@@ -274,5 +274,21 @@ export async function registerRoutes(
     res.status(204).end();
   });
 
+  // Users Management
+  app.get("/api/users", async (req, res) => {
+    const users = await storage.getUsers();
+    res.json(users);
+  });
+
+  app.patch("/api/users/:id", async (req, res) => {
+    const updated = await storage.updateUser(req.params.id, req.body);
+    res.json(updated);
+  });
+
+  app.delete("/api/users/:id", async (req, res) => {
+    await storage.deleteUser(req.params.id);
+    res.status(204).end();
+  });
+
   return httpServer;
 }
