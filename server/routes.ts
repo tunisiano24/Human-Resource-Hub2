@@ -31,6 +31,15 @@ export async function registerRoutes(
     try {
       const input = api.departments.create.input.parse(req.body);
       const department = await storage.createDepartment(input);
+      
+      await storage.createActivityLog({
+        userId: (req.user as any)?.id,
+        action: "إنشاء قسم",
+        entityType: "department",
+        entityId: department.id.toString(),
+        details: `تم إنشاء قسم جديد: ${department.name}`
+      });
+
       res.status(201).json(department);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -82,6 +91,15 @@ export async function registerRoutes(
     try {
       const input = api.employees.create.input.parse(req.body);
       const employee = await storage.createEmployee(input);
+
+      await storage.createActivityLog({
+        userId: (req.user as any)?.id,
+        action: "إضافة موظف",
+        entityType: "employee",
+        entityId: employee.id.toString(),
+        details: `تم إضافة موظف جديد: ${employee.firstName} ${employee.lastName}`
+      });
+
       res.status(201).json(employee);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -127,6 +145,15 @@ export async function registerRoutes(
     try {
       const input = api.leaves.create.input.parse(req.body);
       const leave = await storage.createLeave(input);
+
+      await storage.createActivityLog({
+        userId: (req.user as any)?.id,
+        action: "طلب إجازة",
+        entityType: "leave",
+        entityId: leave.id.toString(),
+        details: `تم تقديم طلب إجازة جديد نوع: ${leave.type}`
+      });
+
       res.status(201).json(leave);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -288,6 +315,12 @@ export async function registerRoutes(
   app.delete("/api/users/:id", async (req, res) => {
     await storage.deleteUser(req.params.id);
     res.status(204).end();
+  });
+
+  // Activity Logs
+  app.get("/api/activity-logs", async (req, res) => {
+    const logs = await storage.getActivityLogs();
+    res.json(logs);
   });
 
   return httpServer;

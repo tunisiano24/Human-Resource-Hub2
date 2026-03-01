@@ -6,6 +6,7 @@ import {
   attendance,
   performanceReviews,
   announcements,
+  activityLogs,
   type User,
   type Department,
   type InsertDepartment,
@@ -19,6 +20,8 @@ import {
   type InsertPerformanceReview,
   type Announcement,
   type InsertAnnouncement,
+  type ActivityLog,
+  type InsertActivityLog,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, or, and, gte, lte, desc } from "drizzle-orm";
@@ -64,6 +67,10 @@ export interface IStorage {
   getUsers(): Promise<User[]>;
   updateUser(id: string, updates: Partial<User>): Promise<User>;
   deleteUser(id: string): Promise<void>;
+
+  // Activity Logs
+  getActivityLogs(): Promise<(ActivityLog & { user?: User })[]>;
+  createActivityLog(log: InsertActivityLog): Promise<ActivityLog>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -303,6 +310,22 @@ export class DatabaseStorage implements IStorage {
 
   async deleteUser(id: string): Promise<void> {
     await db.delete(users).where(eq(users.id, id));
+  }
+
+  // Activity Logs
+  async getActivityLogs(): Promise<(ActivityLog & { user?: User })[]> {
+    const logs = await db.select().from(activityLogs).orderBy(desc(activityLogs.timestamp));
+    const usersList = await db.select().from(users);
+    
+    return logs.map(log => ({
+      ...log,
+      user: usersList.find(u => u.id === log.userId)
+    }));
+  }
+
+  async createActivityLog(log: InsertActivityLog): Promise<ActivityLog> {
+    const [newLog] = await db.insert(activityLogs).values(log).returning();
+    return newLog;
   }
 }
 

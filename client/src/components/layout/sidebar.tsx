@@ -14,7 +14,8 @@ import {
   Award,
   Megaphone,
   FileText,
-  Check
+  Check,
+  History
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -31,6 +32,7 @@ const navItems = [
   { label: "الموافقة على الإجازات", href: "/leave-approval", icon: Check, isAdmin: true },
   { label: "سجل العطل", href: "/leave-history", icon: FileText },
   { label: "المستخدمين", href: "/users", icon: Users, isAdmin: true },
+  { label: "سجل النشاطات", href: "/activity-logs", icon: History, isAdmin: true },
   { label: "الإعدادات", href: "/settings", icon: Settings },
 ];
 

@@ -146,6 +146,27 @@ export const announcementsRelations = relations(announcements, ({ one }) => ({
   }),
 }));
 
+export const activityLogs = pgTable("activity_logs", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id"),
+  action: text("action").notNull(),
+  entityType: text("entity_type"),
+  entityId: text("entity_id"),
+  details: text("details"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const activityLogsRelations = relations(activityLogs, ({ one }) => ({
+  user: one(users, {
+    fields: [activityLogs.userId],
+    references: [users.id],
+  }),
+}));
+
+export type ActivityLog = typeof activityLogs.$inferSelect;
+export const insertActivityLogSchema = createInsertSchema(activityLogs).omit({ id: true, timestamp: true });
+export type InsertActivityLog = z.infer<typeof insertActivityLogSchema>;
+
 // Schemas
 export const insertAnnouncementSchema = createInsertSchema(announcements).omit({ id: true, createdAt: true });
 
