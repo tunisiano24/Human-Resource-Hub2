@@ -184,12 +184,24 @@ function LeaveDialog() {
         return { year, remaining: yearTotal - yearUsed };
       });
 
+      // Calculate other balances
+      const exceptionalDays = employeeLeaves
+        .filter(l => l.type === 'exceptional' && new Date(l.startDate).getFullYear() === currentYear)
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+
+      const compensatoryDays = employeeLeaves
+        .filter(l => l.type === 'compensatory' && new Date(l.startDate).getFullYear() === currentYear)
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+
       setSelectedEmployee({ 
         id: emp.id, 
         name: `${emp.firstName} ${emp.lastName}`,
         normalBalance: 60 - normalSickDays,
         longBalance: (5 * 365) - longSickDays,
-        annualBalance: 90 - annualLeaveDaysLast3Years
+        annualBalance: 90 - annualLeaveDaysLast3Years,
+        exceptionalBalance: 10 - exceptionalDays,
+        compensatoryBalance: 15 - compensatoryDays,
+        gender: emp.gender
       });
       form.setValue("employeeId", emp.id);
       toast({ title: "تم العثور على الموظف", description: `${emp.firstName} ${emp.lastName}` });
@@ -279,6 +291,20 @@ function LeaveDialog() {
                     <span className={selectedEmployee.normalBalance < 10 ? "text-destructive font-bold" : "text-primary"}>
                       {selectedEmployee.normalBalance} يوم
                     </span>
+                  </div>
+                  <div className="col-span-2 mt-1 pt-1 border-t border-border/50 grid grid-cols-2 gap-2">
+                    <div>
+                      <span className="text-muted-foreground">رصيد الاستثنائية: </span>
+                      <span className={selectedEmployee.exceptionalBalance < 2 ? "text-destructive font-bold" : "text-primary"}>
+                        {selectedEmployee.exceptionalBalance} يوم
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">رصيد التعويضية: </span>
+                      <span className={selectedEmployee.compensatoryBalance < 2 ? "text-destructive font-bold" : "text-primary"}>
+                        {selectedEmployee.compensatoryBalance} يوم
+                      </span>
+                    </div>
                   </div>
                   <div className="col-span-2 mt-1 pt-1 border-t border-border/50">
                     <span className="text-muted-foreground">رصيد المرض الطويل: </span>

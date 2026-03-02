@@ -33,6 +33,8 @@ export default function LeaveHistory() {
     long: number; 
     annual: number;
     annualByYear: { year: number; used: number; total: number; remaining: number }[];
+    exceptional: number;
+    compensatory: number;
   } | null>(null);
   const { data: allEmployees } = useEmployees();
   const { data: allLeaves } = useLeaves();
@@ -91,11 +93,21 @@ export default function LeaveHistory() {
         };
       }).reverse(); // Display in descending order (2026, 2025, 2024)
 
+      const compensatoryDays = employeeLeaves
+        .filter(l => l.type === 'compensatory' && new Date(l.startDate).getFullYear() === currentYear)
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+
+      const exceptionalDays = employeeLeaves
+        .filter(l => l.type === 'exceptional' && new Date(l.startDate).getFullYear() === currentYear)
+        .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
+
       setBalances({
         normal: 60 - normalSickDays,
         long: (5 * 365) - longSickDays,
         annual: 90 - annualLeaveDaysLast3Years,
-        annualByYear: optimizedAnnualByYear
+        annualByYear: optimizedAnnualByYear,
+        exceptional: 10 - exceptionalDays,
+        compensatory: 15 - compensatoryDays
       });
     } else {
       setSearchedEmployee(null);
@@ -198,6 +210,16 @@ export default function LeaveHistory() {
                       <div className="flex justify-between items-center bg-emerald-50 p-2 rounded-lg border border-emerald-100">
                         <span className="text-emerald-800 font-medium">المرض العادي (المتبقي للسنة):</span>
                         <Badge className="bg-emerald-600">{balances.normal} يوم</Badge>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="flex justify-between items-center bg-amber-50 p-2 rounded-lg border border-amber-100">
+                          <span className="text-amber-800 text-xs font-medium">الاستثنائية:</span>
+                          <Badge className="bg-amber-600 h-5 px-1.5 text-[10px]">{balances.exceptional} يوم</Badge>
+                        </div>
+                        <div className="flex justify-between items-center bg-purple-50 p-2 rounded-lg border border-purple-100">
+                          <span className="text-purple-800 text-xs font-medium">التعويضية:</span>
+                          <Badge className="bg-purple-600 h-5 px-1.5 text-[10px]">{balances.compensatory} يوم</Badge>
+                        </div>
                       </div>
                       <div className="flex justify-between items-center bg-red-50 p-2 rounded-lg border border-red-100">
                         <span className="text-red-800 font-medium">المرض طويل الأمد (المتبقي جملي):</span>
