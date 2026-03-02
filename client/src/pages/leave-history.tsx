@@ -77,10 +77,9 @@ export default function LeaveHistory() {
       });
 
       // Recalculate remaining balances correctly by year, starting from the oldest year
-      // But the user wants the "consumption" (used) to be deducted from the oldest year first
       // Total allowed in 3 years is 90 days.
       let totalUsed = annualLeaveDaysLast3Years;
-      const optimizedAnnualByYear = lastThreeYears.slice().reverse().map(year => {
+      const optimizedAnnualByYear = [...lastThreeYears].reverse().map(year => {
         const yearTotal = 30;
         const yearUsed = Math.min(yearTotal, totalUsed);
         totalUsed -= yearUsed;
@@ -90,7 +89,7 @@ export default function LeaveHistory() {
           total: yearTotal,
           remaining: yearTotal - yearUsed
         };
-      });
+      }).reverse(); // Display in descending order (2026, 2025, 2024)
 
       setBalances({
         normal: 60 - normalSickDays,

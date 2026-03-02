@@ -177,6 +177,13 @@ function LeaveDialog() {
         .filter(l => (l.type === 'vacation_annual' || l.type === 'vacation') && lastThreeYears.includes(new Date(l.startDate).getFullYear()))
         .reduce((acc, l) => acc + Math.ceil((new Date(l.endDate).getTime() - new Date(l.startDate).getTime()) / (1000 * 60 * 60 * 24)), 0);
 
+      const annualByYear = [...lastThreeYears].reverse().map(year => {
+        const yearTotal = 30;
+        const yearUsed = Math.min(yearTotal, annualLeaveDaysLast3Years);
+        // This is a simplified calculation for the dialog display
+        return { year, remaining: yearTotal - yearUsed };
+      });
+
       setSelectedEmployee({ 
         id: emp.id, 
         name: `${emp.firstName} ${emp.lastName}`,
