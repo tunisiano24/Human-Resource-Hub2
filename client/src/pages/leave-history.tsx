@@ -239,11 +239,16 @@ export default function LeaveHistory() {
           <div className="grid grid-cols-1 gap-8 animate-in fade-in delay-150">
             {/* سجل الإجازات السنوية */}
             <Card className="hover-elevate overflow-visible">
-              <CardHeader className="border-b bg-emerald-50/30">
+              <CardHeader className="border-b bg-emerald-50/30 flex flex-row items-center justify-between">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <FileText className="w-5 h-5 text-emerald-600" />
                   سجل عطل الإستراحة السنوية
                 </CardTitle>
+                {balances && (
+                  <Badge variant="outline" className="bg-white border-emerald-200 text-emerald-700 font-bold">
+                    الرصيد المتبقي: {balances.annual} يوم
+                  </Badge>
+                )}
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
@@ -331,11 +336,21 @@ export default function LeaveHistory() {
 
             {/* سجل العطل الصحية */}
             <Card className="hover-elevate overflow-visible">
-              <CardHeader className="border-b bg-red-50/30">
+              <CardHeader className="border-b bg-red-50/30 flex flex-row items-center justify-between">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Activity className="w-5 h-5 text-red-600" />
-                  سجل العطل لأسباب صحية (عادي وطويل الأمد)
+                  سجل العطل لأسباب صحية
                 </CardTitle>
+                {balances && (
+                  <div className="flex gap-2">
+                    <Badge variant="outline" className="bg-white border-blue-200 text-blue-700 text-[10px]">
+                      عادي: {balances.normal} يوم
+                    </Badge>
+                    <Badge variant="outline" className="bg-white border-red-200 text-red-700 text-[10px]">
+                      طويل: {Math.floor(balances.long / 30)} شهر و {balances.long % 30} يوم
+                    </Badge>
+                  </div>
+                )}
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
@@ -381,11 +396,21 @@ export default function LeaveHistory() {
 
             {/* سجل العطل الأخرى */}
             <Card className="hover-elevate overflow-visible">
-              <CardHeader className="border-b bg-amber-50/30">
+              <CardHeader className="border-b bg-amber-50/30 flex flex-row items-center justify-between">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-amber-600" />
                   سجل العطل الاستثنائية والتعويضية
                 </CardTitle>
+                {balances && (
+                  <div className="flex gap-2">
+                    <Badge variant="outline" className="bg-white border-amber-200 text-amber-700 text-[10px]">
+                      إستثنائية: {balances.exceptional} يوم
+                    </Badge>
+                    <Badge variant="outline" className="bg-white border-purple-200 text-purple-700 text-[10px]">
+                      تعويضية: {balances.compensatory} يوم
+                    </Badge>
+                  </div>
+                )}
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
