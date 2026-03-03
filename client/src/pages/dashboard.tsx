@@ -2,11 +2,13 @@ import { useEmployees } from "@/hooks/use-employees";
 import { useDepartments } from "@/hooks/use-departments";
 import { useLeaves } from "@/hooks/use-leaves";
 import { StatCard } from "@/components/ui/stat-card";
-import { Users, Building2, CalendarRange, CheckCircle2 } from "lucide-react";
+import { Users, Building2, CalendarRange, CheckCircle2, UserPlus, FolderPlus, ClipboardList, History } from "lucide-react";
 import { Layout } from "@/components/layout/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 export default function Dashboard() {
   const { data: employees = [] } = useEmployees();
@@ -63,6 +65,33 @@ export default function Dashboard() {
           gradient="bg-emerald-500"
           className="border-r-4 border-r-emerald-500 border-l-0"
         />
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-right" dir="rtl">
+        <Link href="/employees">
+          <Button variant="outline" className="w-full h-24 flex flex-col gap-2 border-primary/20 hover:bg-primary/5 hover:border-primary transition-all">
+            <UserPlus className="w-6 h-6 text-primary" />
+            <span>إضافة موظف</span>
+          </Button>
+        </Link>
+        <Link href="/leaves">
+          <Button variant="outline" className="w-full h-24 flex flex-col gap-2 border-amber-500/20 hover:bg-amber-500/5 hover:border-amber-500 transition-all">
+            <ClipboardList className="w-6 h-6 text-amber-500" />
+            <span>طلب إجازة</span>
+          </Button>
+        </Link>
+        <Link href="/leave-approval">
+          <Button variant="outline" className="w-full h-24 flex flex-col gap-2 border-emerald-500/20 hover:bg-emerald-500/5 hover:border-emerald-500 transition-all">
+            <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+            <span>الموافقة على العطل</span>
+          </Button>
+        </Link>
+        <Link href="/activity-logs">
+          <Button variant="outline" className="w-full h-24 flex flex-col gap-2 border-purple-500/20 hover:bg-purple-500/5 hover:border-purple-500 transition-all">
+            <History className="w-6 h-6 text-purple-500" />
+            <span>سجل النشاطات</span>
+          </Button>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 text-right">
