@@ -61,6 +61,19 @@ export async function registerRoutes(
       const input = api.departments.update.input.parse(req.body);
       const updated = await storage.updateDepartment(Number(req.params.id), input);
       if (!updated) return res.status(404).json({ message: "Department not found" });
+
+      try {
+        await storage.createActivityLog({
+          userId: (req as any).session?.user?.id || (req.user as any)?.id,
+          action: "تحديث قسم",
+          entityType: "department",
+          entityId: updated.id.toString(),
+          details: `تم تحديث بيانات القسم: ${updated.name}`
+        });
+      } catch (logErr) {
+        console.error("Failed to create activity log:", logErr);
+      }
+
       res.json(updated);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -74,7 +87,21 @@ export async function registerRoutes(
   });
 
   app.delete(api.departments.delete.path, async (req, res) => {
+    const dept = await storage.getDepartment(Number(req.params.id));
     await storage.deleteDepartment(Number(req.params.id));
+
+    try {
+      await storage.createActivityLog({
+        userId: (req as any).session?.user?.id || (req.user as any)?.id,
+        action: "حذف قسم",
+        entityType: "department",
+        entityId: req.params.id,
+        details: `تم حذف القسم: ${dept?.name}`
+      });
+    } catch (logErr) {
+      console.error("Failed to create activity log:", logErr);
+    }
+
     res.status(204).end();
   });
 
@@ -125,6 +152,19 @@ export async function registerRoutes(
       const input = api.employees.update.input.parse(req.body);
       const updated = await storage.updateEmployee(Number(req.params.id), input);
       if (!updated) return res.status(404).json({ message: "Employee not found" });
+
+      try {
+        await storage.createActivityLog({
+          userId: (req as any).session?.user?.id || (req.user as any)?.id,
+          action: "تحديث موظف",
+          entityType: "employee",
+          entityId: updated.id.toString(),
+          details: `تم تحديث بيانات الموظف: ${updated.firstName} ${updated.lastName}`
+        });
+      } catch (logErr) {
+        console.error("Failed to create activity log:", logErr);
+      }
+
       res.json(updated);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -138,7 +178,21 @@ export async function registerRoutes(
   });
 
   app.delete(api.employees.delete.path, async (req, res) => {
+    const emp = await storage.getEmployee(Number(req.params.id));
     await storage.deleteEmployee(Number(req.params.id));
+
+    try {
+      await storage.createActivityLog({
+        userId: (req as any).session?.user?.id || (req.user as any)?.id,
+        action: "حذف موظف",
+        entityType: "employee",
+        entityId: req.params.id,
+        details: `تم حذف الموظف: ${emp?.firstName} ${emp?.lastName}`
+      });
+    } catch (logErr) {
+      console.error("Failed to create activity log:", logErr);
+    }
+
     res.status(204).end();
   });
 
@@ -230,6 +284,20 @@ export async function registerRoutes(
     try {
       const input = insertAttendanceSchema.parse(req.body);
       const record = await storage.createAttendance(input);
+
+      try {
+        const emp = await storage.getEmployee(record.employeeId);
+        await storage.createActivityLog({
+          userId: (req as any).session?.user?.id || (req.user as any)?.id,
+          action: "تسجيل حضور",
+          entityType: "attendance",
+          entityId: record.id.toString(),
+          details: `تم تسجيل حضور للموظف: ${emp?.firstName} ${emp?.lastName}`
+        });
+      } catch (logErr) {
+        console.error("Failed to create activity log:", logErr);
+      }
+
       res.status(201).json(record);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -266,6 +334,20 @@ export async function registerRoutes(
     try {
       const input = insertPerformanceReviewSchema.parse(req.body);
       const review = await storage.createPerformanceReview(input);
+
+      try {
+        const emp = await storage.getEmployee(review.employeeId);
+        await storage.createActivityLog({
+          userId: (req as any).session?.user?.id || (req.user as any)?.id,
+          action: "تقييم أداء",
+          entityType: "performance",
+          entityId: review.id.toString(),
+          details: `تم إضافة تقييم أداء جديد للموظف: ${emp?.firstName} ${emp?.lastName}`
+        });
+      } catch (logErr) {
+        console.error("Failed to create activity log:", logErr);
+      }
+
       res.status(201).json(review);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -299,6 +381,19 @@ export async function registerRoutes(
     try {
       const input = insertAnnouncementSchema.parse(req.body);
       const announcement = await storage.createAnnouncement(input);
+
+      try {
+        await storage.createActivityLog({
+          userId: (req as any).session?.user?.id || (req.user as any)?.id,
+          action: "نشر إعلان",
+          entityType: "announcement",
+          entityId: announcement.id.toString(),
+          details: `تم نشر إعلان جديد: ${announcement.title}`
+        });
+      } catch (logErr) {
+        console.error("Failed to create activity log:", logErr);
+      }
+
       res.status(201).json(announcement);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -322,7 +417,21 @@ export async function registerRoutes(
   });
 
   app.delete("/api/announcements/:id", async (req, res) => {
+    const ann = await storage.getAnnouncements({ activeOnly: false }).then(anns => anns.find(a => a.id === Number(req.params.id)));
     await storage.deleteAnnouncement(Number(req.params.id));
+
+    try {
+      await storage.createActivityLog({
+        userId: (req as any).session?.user?.id || (req.user as any)?.id,
+        action: "حذف إعلان",
+        entityType: "announcement",
+        entityId: req.params.id,
+        details: `تم حذف الإعلان: ${ann?.title}`
+      });
+    } catch (logErr) {
+      console.error("Failed to create activity log:", logErr);
+    }
+
     res.status(204).end();
   });
 
