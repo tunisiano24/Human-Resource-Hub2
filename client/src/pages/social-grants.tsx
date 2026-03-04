@@ -44,9 +44,21 @@ export default function SocialGrants() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="hidden print:block text-center mb-8">
-              <h1 className="text-2xl font-bold">قائمة المنح الاجتماعية للموظفين</h1>
-              <p>بتاريخ: {new Date().toLocaleDateString('ar-TN')}</p>
+            <div className="hidden print:block mb-8">
+              <div className="flex justify-between items-start mb-6">
+                <div className="text-right space-y-1">
+                  <p className="font-bold text-lg">الجمهورية التونسية</p>
+                  <p className="font-bold text-lg">وزارة الصحة</p>
+                  <p className="font-bold text-lg">المستشفى المحلي بالمكناسي</p>
+                </div>
+                <div className="text-left">
+                  <p>المكناسي في: {new Date().toLocaleDateString('ar-TN')}</p>
+                </div>
+              </div>
+              <div className="text-center mt-10">
+                <h1 className="text-2xl font-black underline underline-offset-8 decoration-2">قائمة المنح الاجتماعية للموظفين</h1>
+                <p className="mt-4 text-lg">مبلغ المنحة: 60.000 د</p>
+              </div>
             </div>
             <Table>
               <TableHeader>
