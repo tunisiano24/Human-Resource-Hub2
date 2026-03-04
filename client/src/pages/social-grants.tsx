@@ -9,11 +9,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 
 const GRANT_TYPES = [
-  { id: "aid_adha", name: "منحة عيد الأضحى" },
   { id: "aid_fitr", name: "منحة عيد الفطر" },
-  { id: "back_to_school", name: "منحة العودة المدرسية" },
-  { id: "production", name: "منحة الإنتاج" },
-  { id: "other", name: "منحة اجتماعية أخرى" }
+  { id: "aid_adha", name: "منحة عيد الأضحى" },
+  { id: "back_to_school", name: "منحة العودة المدرسية" }
 ];
 
 export default function SocialGrants() {
