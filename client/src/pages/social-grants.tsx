@@ -23,6 +23,7 @@ export default function SocialGrants() {
   };
 
   const grantName = GRANT_TYPES.find(g => g.id === selectedGrant)?.name;
+  const grantAmount = (selectedGrant === "aid_fitr" || selectedGrant === "aid_adha") ? 100 : 60;
 
   if (isLoading) {
     return (
@@ -99,8 +100,8 @@ export default function SocialGrants() {
                   </div>
                 </div>
                 <div className="text-center mt-10">
-                  <h1 className="text-2xl font-black underline underline-offset-8 decoration-2">قائمة {grantName}</h1>
-                  <p className="mt-4 text-lg">مبلغ المنحة: 60.000 د لكل عون</p>
+                  <h1 className="text-2xl font-black underline underline-offset-8 decoration-2 text-right">قائمة {grantName}</h1>
+                  <p className="mt-4 text-lg text-right">مبلغ المنحة: {grantAmount}.000 د لكل عون</p>
                 </div>
               </div>
               <Table>
@@ -120,12 +121,12 @@ export default function SocialGrants() {
                       <TableCell className="text-right">{employee.firstName} {employee.lastName}</TableCell>
                       <TableCell className="text-right font-mono">{employee.employeeNumber}</TableCell>
                       <TableCell className="text-right">{employee.category || "---"}</TableCell>
-                      <TableCell className="text-right font-bold">60.000</TableCell>
+                      <TableCell className="text-right font-bold">{grantAmount}.000</TableCell>
                     </TableRow>
                   ))}
                   <TableRow className="bg-primary/5 font-bold">
-                    <TableCell colSpan={4} className="text-left font-bold text-lg">المجموع الجملي للمنحة:</TableCell>
-                    <TableCell className="text-right text-lg text-primary">{(employees?.length || 0) * 60}.000</TableCell>
+                    <TableCell colSpan={4} className="text-right font-bold text-lg">المجموع الجملي للمنحة:</TableCell>
+                    <TableCell className="text-right text-lg text-primary">{(employees?.length || 0) * grantAmount}.000</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
