@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLeaves, useCreateLeave, useUpdateLeave } from "@/hooks/use-leaves";
+import { useLeaves, useCreateLeave, useUpdateLeave, useDeleteLeave } from "@/hooks/use-leaves";
 import { useEmployees } from "@/hooks/use-employees";
 import { Layout } from "@/components/layout/layout";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Plus, Check, X, Search } from "lucide-react";
+import { Loader2, Plus, Check, X, Search, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertLeaveSchema, type InsertLeave } from "@shared/schema";
@@ -41,6 +41,18 @@ export default function Leaves() {
 
   const getLeaveLabel = (type: string) => {
     return LEAVE_TYPES.find(t => t.value === type)?.label || type;
+  };
+
+  const deleteLeaveMutation = useDeleteLeave();
+
+  const handleDelete = async (id: number) => {
+    if (!confirm("هل أنت متأكد من حذف هذا الطلب؟")) return;
+    try {
+      await deleteLeaveMutation.mutateAsync(id);
+      toast({ title: "تم الحذف", description: "تم حذف طلب الإجازة بنجاح" });
+    } catch (error) {
+      toast({ title: "خطأ", description: "فشل في حذف الطلب", variant: "destructive" });
+    }
   };
 
   return (
@@ -92,12 +104,25 @@ export default function Leaves() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-left">
-                        {leave.status === 'pending' && isAdmin && (
-                          <div className="flex gap-2">
-                            <StatusButton leaveId={leave.id} status="approved" icon={<Check className="w-4 h-4" />} />
-                            <StatusButton leaveId={leave.id} status="rejected" icon={<X className="w-4 h-4" />} />
-                          </div>
-                        )}
+                        <div className="flex gap-2">
+                          {leave.status === 'pending' && isAdmin && (
+                            <>
+                              <StatusButton leaveId={leave.id} status="approved" icon={<Check className="w-4 h-4" />} />
+                              <StatusButton leaveId={leave.id} status="rejected" icon={<X className="w-4 h-4" />} />
+                            </>
+                          )}
+                          {(isAdmin || leave.status !== 'approved') && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-destructive hover:bg-destructive/5"
+                              onClick={() => handleDelete(leave.id)}
+                              disabled={deleteLeaveMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

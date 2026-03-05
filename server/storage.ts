@@ -45,6 +45,7 @@ export interface IStorage {
   getLeaves(params?: { employeeId?: number; status?: string }): Promise<Leave[]>;
   createLeave(leave: InsertLeave): Promise<Leave>;
   updateLeave(id: number, leave: Partial<InsertLeave>): Promise<Leave>;
+  deleteLeave(id: number): Promise<void>;
 
   // Attendance
   getAttendance(params?: { employeeId?: number; startDate?: Date; endDate?: Date }): Promise<Attendance[]>;
@@ -175,6 +176,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(leaves.id, id))
       .returning();
     return updated;
+  }
+
+  async deleteLeave(id: number): Promise<void> {
+    await db.delete(leaves).where(eq(leaves.id, id));
   }
 
   // Attendance

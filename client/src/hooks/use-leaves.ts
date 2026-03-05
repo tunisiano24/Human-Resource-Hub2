@@ -36,6 +36,20 @@ export function useCreateLeave() {
   });
 }
 
+export function useDeleteLeave() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(`/api/leaves/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to delete leave request");
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [api.leaves.list.path] }),
+  });
+}
+
 export function useUpdateLeave() {
   const queryClient = useQueryClient();
   return useMutation({

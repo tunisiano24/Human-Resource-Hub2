@@ -262,6 +262,33 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/leaves/:id", async (req, res) => {
+    try {
+      const leave = await storage.getLeaves().then(ls => ls.find(l => l.id === Number(req.params.id)));
+      if (!leave) return res.status(404).json({ message: "Leave not found" });
+
+      await storage.deleteLeave(Number(req.params.id));
+
+      try {
+        const emp = await storage.getEmployee(leave.employeeId);
+        await storage.createActivityLog({
+          userId: (req as any).session?.user?.id || (req.user as any)?.id,
+          action: "حذف طلب إجازة",
+          entityType: "leave",
+          entityId: req.params.id,
+          details: `تم حذف طلب إجازة للموظف: ${emp?.firstName} ${emp?.lastName}`
+        });
+      } catch (logErr) {
+        console.error("Failed to create activity log:", logErr);
+      }
+
+      res.status(204).end();
+    } catch (err) {
+      console.error("Error deleting leave:", err);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   // Attendance
   app.get("/api/attendance", async (req, res) => {
     const params = z.object({
