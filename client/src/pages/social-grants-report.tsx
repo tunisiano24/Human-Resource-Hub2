@@ -73,12 +73,10 @@ export default function SocialGrantsReport() {
                   <TableHead className="text-right whitespace-nowrap">عيد الأضحى (100)</TableHead>
                   <TableHead className="text-right whitespace-nowrap">العودة المدرسية (60)</TableHead>
                   <TableHead className="text-right whitespace-nowrap">الودادية (4)</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">المجموع</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {employees?.map((employee, index) => {
-                  const total = 100 + 100 + 60 + 4;
                   return (
                     <TableRow key={employee.id} className="print:border-b">
                       <TableCell className="text-right">{index + 1}</TableCell>
@@ -92,10 +90,19 @@ export default function SocialGrantsReport() {
                       <TableCell className="text-right">100.000</TableCell>
                       <TableCell className="text-right">60.000</TableCell>
                       <TableCell className="text-right">4.000</TableCell>
-                      <TableCell className="text-right font-bold">{total}.000</TableCell>
                     </TableRow>
                   );
                 })}
+                <TableRow className="bg-muted/30 font-bold print:bg-muted/30">
+                  <TableCell colSpan={5} className="text-left font-bold text-lg">المجموع (للعون الواحد):</TableCell>
+                  <TableCell colSpan={4} className="text-right text-lg">264.000</TableCell>
+                </TableRow>
+                <TableRow className="bg-primary/5 font-bold print:bg-primary/5">
+                  <TableCell colSpan={5} className="text-left font-bold text-xl">المجموع الجملي للمنح:</TableCell>
+                  <TableCell colSpan={4} className="text-right text-xl text-primary">
+                    {((employees?.length || 0) * 264).toLocaleString('en-US', { minimumFractionDigits: 3 })}
+                  </TableCell>
+                </TableRow>
               </TableBody>
             </Table>
             <div className="mt-8 hidden print:block">
