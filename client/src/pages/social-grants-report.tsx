@@ -84,7 +84,7 @@ export default function SocialGrantsReport() {
                       <TableCell className="text-right font-medium">{employee.firstName} {employee.lastName}</TableCell>
                       <TableCell className="text-right">{employee.jobTitle}</TableCell>
                       <TableCell className="text-right">
-                        {employee.hireDate ? format(new Date(employee.hireDate), "yyyy/MM/dd") : "---"}
+                        {employee.startDate ? format(new Date(employee.startDate), "yyyy/MM/dd") : "---"}
                       </TableCell>
                       <TableCell className="text-right">100.000</TableCell>
                       <TableCell className="text-right">100.000</TableCell>
