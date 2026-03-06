@@ -19,6 +19,7 @@ import SettingsPage from "@/pages/settings";
 import UsersPage from "@/pages/users";
 import ActivityLogsPage from "@/pages/activity-logs";
 import SocialGrants from "@/pages/social-grants";
+import SocialGrantsReport from "@/pages/social-grants-report";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, isLoading } = useAuth();
@@ -79,6 +80,9 @@ function Router() {
       </Route>
       <Route path="/social-grants">
         <ProtectedRoute component={SocialGrants} />
+      </Route>
+      <Route path="/social-grants-report">
+        <ProtectedRoute component={SocialGrantsReport} />
       </Route>
 
       <Route component={NotFound} />

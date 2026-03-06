@@ -35,6 +35,7 @@ const navItems = [
   { label: "المستخدمين", href: "/users", icon: Users, isAdmin: true },
   { label: "سجل النشاطات", href: "/activity-logs", icon: History, isAdmin: true },
   { label: "المنح الاجتماعية", href: "/social-grants", icon: Banknote, isAdmin: true },
+  { label: "كشف المنح الجملي", href: "/social-grants-report", icon: FileText, isAdmin: true },
   { label: "الإعدادات", href: "/settings", icon: Settings },
 ];
 
