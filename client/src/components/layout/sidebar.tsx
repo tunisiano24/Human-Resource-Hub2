@@ -10,14 +10,14 @@ import {
   LogOut,
   Menu,
   Settings,
-  Clock,
   Award,
   Megaphone,
   FileText,
   Check,
   History,
   Banknote,
-  Repeat2
+  Repeat2,
+  Clock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -37,9 +37,10 @@ const navItems = [
   { label: "سجل النشاطات", href: "/activity-logs", icon: History, isAdmin: true },
   { label: "المنح الاجتماعية", href: "/social-grants", icon: Banknote, isAdmin: true },
   { label: "كشف المنح الجملي", href: "/social-grants-report", icon: FileText, isAdmin: true },
-  { label: "جدولة الورديات", href: "/schedules", icon: Repeat2, isAdmin: true },
-  { label: "تبديل الورديات", href: "/shift-swaps", icon: Award },
-  { label: "الإعدادات", href: "/settings", icon: Settings },
+  { label: "إعدادات الورديات", href: "/shifts", icon: Settings, isAdmin: true },
+  { label: "جدولة الورديات", href: "/schedules", icon: Clock, isAdmin: true },
+  { label: "تبديل الورديات", href: "/shift-swaps", icon: Repeat2 },
+  { label: "الإعدادات", href: "/settings", icon: Award },
 ];
 
 export function Sidebar() {

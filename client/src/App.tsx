@@ -20,6 +20,7 @@ import UsersPage from "@/pages/users";
 import ActivityLogsPage from "@/pages/activity-logs";
 import SocialGrants from "@/pages/social-grants";
 import SocialGrantsReport from "@/pages/social-grants-report";
+import Shifts from "@/pages/shifts";
 import Schedules from "@/pages/schedules";
 import ShiftSwaps from "@/pages/shift-swaps";
 
@@ -85,6 +86,9 @@ function Router() {
       </Route>
       <Route path="/social-grants-report">
         <ProtectedRoute component={SocialGrantsReport} />
+      </Route>
+      <Route path="/shifts">
+        <ProtectedRoute component={Shifts} />
       </Route>
       <Route path="/schedules">
         <ProtectedRoute component={Schedules} />
