@@ -7,6 +7,9 @@ import {
   performanceReviews,
   announcements,
   activityLogs,
+  shifts,
+  schedules,
+  shiftSwapRequests,
   type User,
   type Department,
   type InsertDepartment,
@@ -22,6 +25,12 @@ import {
   type InsertAnnouncement,
   type ActivityLog,
   type InsertActivityLog,
+  type Shift,
+  type InsertShift,
+  type Schedule,
+  type InsertSchedule,
+  type ShiftSwapRequest,
+  type InsertShiftSwapRequest,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, or, and, gte, lte, desc } from "drizzle-orm";
@@ -72,6 +81,22 @@ export interface IStorage {
   // Activity Logs
   getActivityLogs(): Promise<(ActivityLog & { user?: User })[]>;
   createActivityLog(log: InsertActivityLog): Promise<ActivityLog>;
+
+  // Shifts
+  getShifts(): Promise<Shift[]>;
+  createShift(shift: InsertShift): Promise<Shift>;
+  updateShift(id: number, shift: Partial<InsertShift>): Promise<Shift>;
+
+  // Schedules
+  getSchedules(params?: { employeeId?: number; departmentId?: number; startDate?: Date; endDate?: Date }): Promise<(Schedule & { employee?: Employee; shift?: Shift })[]>;
+  createSchedule(schedule: InsertSchedule): Promise<Schedule>;
+  updateSchedule(id: number, schedule: Partial<InsertSchedule>): Promise<Schedule>;
+  deleteSchedule(id: number): Promise<void>;
+
+  // Shift Swap Requests
+  getShiftSwapRequests(params?: { requesterId?: number; recipientId?: number; status?: string }): Promise<ShiftSwapRequest[]>;
+  createShiftSwapRequest(request: InsertShiftSwapRequest): Promise<ShiftSwapRequest>;
+  updateShiftSwapRequest(id: number, request: Partial<ShiftSwapRequest>): Promise<ShiftSwapRequest>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -331,6 +356,112 @@ export class DatabaseStorage implements IStorage {
   async createActivityLog(log: InsertActivityLog): Promise<ActivityLog> {
     const [newLog] = await db.insert(activityLogs).values(log).returning();
     return newLog;
+  }
+
+  // Shifts
+  async getShifts(): Promise<Shift[]> {
+    return await db.select().from(shifts);
+  }
+
+  async createShift(insertShift: InsertShift): Promise<Shift> {
+    const [shift] = await db.insert(shifts).values(insertShift).returning();
+    return shift;
+  }
+
+  async updateShift(id: number, updates: Partial<InsertShift>): Promise<Shift> {
+    const [updated] = await db
+      .update(shifts)
+      .set(updates)
+      .where(eq(shifts.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Schedules
+  async getSchedules(params?: { employeeId?: number; departmentId?: number; startDate?: Date; endDate?: Date }): Promise<(Schedule & { employee?: Employee; shift?: Shift })[]> {
+    let query = db.select().from(schedules);
+    const conditions = [];
+
+    if (params?.employeeId) {
+      conditions.push(eq(schedules.employeeId, params.employeeId));
+    }
+    if (params?.departmentId) {
+      conditions.push(eq(schedules.departmentId, params.departmentId));
+    }
+    if (params?.startDate) {
+      conditions.push(gte(schedules.date, params.startDate));
+    }
+    if (params?.endDate) {
+      conditions.push(lte(schedules.date, params.endDate));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions)) as any;
+    }
+
+    const result = await query;
+    const emps = await db.select().from(employees);
+    const shiftsList = await db.select().from(shifts);
+
+    return result.map(s => ({
+      ...s,
+      employee: emps.find(e => e.id === s.employeeId),
+      shift: shiftsList.find(sh => sh.id === s.shiftId)
+    }));
+  }
+
+  async createSchedule(insertSchedule: InsertSchedule): Promise<Schedule> {
+    const [schedule] = await db.insert(schedules).values(insertSchedule).returning();
+    return schedule;
+  }
+
+  async updateSchedule(id: number, updates: Partial<InsertSchedule>): Promise<Schedule> {
+    const [updated] = await db
+      .update(schedules)
+      .set(updates)
+      .where(eq(schedules.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteSchedule(id: number): Promise<void> {
+    await db.delete(schedules).where(eq(schedules.id, id));
+  }
+
+  // Shift Swap Requests
+  async getShiftSwapRequests(params?: { requesterId?: number; recipientId?: number; status?: string }): Promise<ShiftSwapRequest[]> {
+    let query = db.select().from(shiftSwapRequests);
+    const conditions = [];
+
+    if (params?.requesterId) {
+      conditions.push(eq(shiftSwapRequests.requesterId, params.requesterId));
+    }
+    if (params?.recipientId) {
+      conditions.push(eq(shiftSwapRequests.recipientId, params.recipientId));
+    }
+    if (params?.status) {
+      conditions.push(eq(shiftSwapRequests.status, params.status));
+    }
+
+    if (conditions.length > 0) {
+      query = query.where(or(...conditions)) as any;
+    }
+
+    return await query.orderBy(desc(shiftSwapRequests.createdAt));
+  }
+
+  async createShiftSwapRequest(insertRequest: InsertShiftSwapRequest): Promise<ShiftSwapRequest> {
+    const [request] = await db.insert(shiftSwapRequests).values(insertRequest).returning();
+    return request;
+  }
+
+  async updateShiftSwapRequest(id: number, updates: Partial<ShiftSwapRequest>): Promise<ShiftSwapRequest> {
+    const [updated] = await db
+      .update(shiftSwapRequests)
+      .set(updates)
+      .where(eq(shiftSwapRequests.id, id))
+      .returning();
+    return updated;
   }
 }
 

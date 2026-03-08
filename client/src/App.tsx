@@ -20,6 +20,8 @@ import UsersPage from "@/pages/users";
 import ActivityLogsPage from "@/pages/activity-logs";
 import SocialGrants from "@/pages/social-grants";
 import SocialGrantsReport from "@/pages/social-grants-report";
+import Schedules from "@/pages/schedules";
+import ShiftSwaps from "@/pages/shift-swaps";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, isLoading } = useAuth();
@@ -83,6 +85,12 @@ function Router() {
       </Route>
       <Route path="/social-grants-report">
         <ProtectedRoute component={SocialGrantsReport} />
+      </Route>
+      <Route path="/schedules">
+        <ProtectedRoute component={Schedules} />
+      </Route>
+      <Route path="/shift-swaps">
+        <ProtectedRoute component={ShiftSwaps} />
       </Route>
 
       <Route component={NotFound} />

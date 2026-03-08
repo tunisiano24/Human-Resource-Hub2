@@ -505,6 +505,73 @@ export async function registerRoutes(
     res.status(204).end();
   });
 
+  // Shifts
+  app.get("/api/shifts", async (req, res) => {
+    const shifts = await storage.getShifts();
+    res.json(shifts);
+  });
+
+  app.post("/api/shifts", async (req, res) => {
+    try {
+      const shift = await storage.createShift(req.body);
+      res.status(201).json(shift);
+    } catch (err) {
+      res.status(400).json({ message: "Failed to create shift" });
+    }
+  });
+
+  // Schedules
+  app.get("/api/schedules", async (req, res) => {
+    const params = z.object({
+      employeeId: z.coerce.number().optional(),
+      departmentId: z.coerce.number().optional(),
+    }).parse(req.query);
+    const schedules = await storage.getSchedules(params);
+    res.json(schedules);
+  });
+
+  app.post("/api/schedules", async (req, res) => {
+    try {
+      const { insertScheduleSchema } = await import("@shared/schema");
+      const input = insertScheduleSchema.parse(req.body);
+      const schedule = await storage.createSchedule(input);
+      res.status(201).json(schedule);
+    } catch (err) {
+      res.status(400).json({ message: "Failed to create schedule" });
+    }
+  });
+
+  app.delete("/api/schedules/:id", async (req, res) => {
+    await storage.deleteSchedule(Number(req.params.id));
+    res.status(204).end();
+  });
+
+  // Shift Swap Requests
+  app.get("/api/shift-swaps", async (req, res) => {
+    const swaps = await storage.getShiftSwapRequests();
+    res.json(swaps);
+  });
+
+  app.post("/api/shift-swaps", async (req, res) => {
+    try {
+      const { insertShiftSwapRequestSchema } = await import("@shared/schema");
+      const input = insertShiftSwapRequestSchema.parse(req.body);
+      const swap = await storage.createShiftSwapRequest(input);
+      res.status(201).json(swap);
+    } catch (err) {
+      res.status(400).json({ message: "Failed to create swap request" });
+    }
+  });
+
+  app.put("/api/shift-swaps/:id", async (req, res) => {
+    try {
+      const swap = await storage.updateShiftSwapRequest(Number(req.params.id), req.body);
+      res.json(swap);
+    } catch (err) {
+      res.status(400).json({ message: "Failed to update swap request" });
+    }
+  });
+
   // Activity Logs
   app.get("/api/activity-logs", async (req, res) => {
     const logs = await storage.getActivityLogs();

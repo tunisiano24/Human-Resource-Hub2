@@ -146,6 +146,39 @@ export const announcementsRelations = relations(announcements, ({ one }) => ({
   }),
 }));
 
+export const shifts = pgTable("shifts", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(), // صباح، مساء، ليل
+  startTime: text("start_time").notNull(), // HH:mm
+  endTime: text("end_time").notNull(), // HH:mm
+  description: text("description"),
+  isActive: boolean("is_active").default(true).notNull(),
+});
+
+export const schedules = pgTable("schedules", {
+  id: serial("id").primaryKey(),
+  employeeId: integer("employee_id").notNull(),
+  departmentId: integer("department_id"),
+  shiftId: integer("shift_id").notNull(),
+  date: timestamp("date").notNull(), // التاريخ
+  status: text("status").default("scheduled").notNull(), // scheduled, completed, cancelled
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const shiftSwapRequests = pgTable("shift_swap_requests", {
+  id: serial("id").primaryKey(),
+  requesterId: integer("requester_id").notNull(), // الموظف طالب التبديل
+  recipientId: integer("recipient_id").notNull(), // الموظف المطلوب
+  requestedDate: timestamp("requested_date").notNull(), // الورديّة المطلوب تبديلها
+  swapDate: timestamp("swap_date").notNull(), // الورديّة المراد التبديل معها
+  status: text("status").default("pending").notNull(), // pending, approved, rejected
+  reason: text("reason"),
+  respondedAt: timestamp("responded_at"),
+  respondedBy: integer("responded_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const activityLogs = pgTable("activity_logs", {
   id: serial("id").primaryKey(),
   userId: text("user_id"),
@@ -214,3 +247,23 @@ export type InsertSystemSettings = z.infer<typeof insertSystemSettingsSchema>;
 
 export type Attendance = typeof attendance.$inferSelect;
 export type InsertAttendance = z.infer<typeof insertAttendanceSchema>;
+
+export type Shift = typeof shifts.$inferSelect;
+export const insertShiftSchema = createInsertSchema(shifts).omit({ id: true });
+export type InsertShift = z.infer<typeof insertShiftSchema>;
+
+export type Schedule = typeof schedules.$inferSelect;
+export const insertScheduleSchema = createInsertSchema(schedules, {
+  date: z.coerce.date(),
+  createdAt: z.coerce.date().optional(),
+}).omit({ id: true, createdAt: true });
+export type InsertSchedule = z.infer<typeof insertScheduleSchema>;
+
+export type ShiftSwapRequest = typeof shiftSwapRequests.$inferSelect;
+export const insertShiftSwapRequestSchema = createInsertSchema(shiftSwapRequests, {
+  requestedDate: z.coerce.date(),
+  swapDate: z.coerce.date(),
+  respondedAt: z.coerce.date().optional(),
+  createdAt: z.coerce.date().optional(),
+}).omit({ id: true, respondedAt: true, createdAt: true });
+export type InsertShiftSwapRequest = z.infer<typeof insertShiftSwapRequestSchema>;

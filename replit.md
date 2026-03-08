@@ -2,7 +2,7 @@
 
 ## Overview
 
-NexHR is a modern HR management platform built with a full-stack TypeScript architecture. The application provides employee management, department organization, and leave request tracking with a clean Arabic RTL interface. It uses Replit Auth for authentication and PostgreSQL for data persistence.
+NexHR is a modern HR management platform built with a full-stack TypeScript architecture. The application provides employee management, department organization, leave request tracking, social grants distribution, and shift scheduling with a clean Arabic RTL interface. It uses Replit Auth for authentication and PostgreSQL for data persistence.
 
 ## User Preferences
 
@@ -57,9 +57,71 @@ Preferred communication style: Simple, everyday language.
 
 ### Key Design Patterns
 - **Shared Schema**: Database schemas and API contracts are defined in `shared/` for type safety across client and server
-- **Custom Hooks**: Data fetching abstracted into dedicated hooks (`use-employees.ts`, `use-departments.ts`, etc.)
+- **Custom Hooks**: Data fetching abstracted into dedicated hooks (`use-employees.ts`, `use-departments.ts`, `use-shifts.ts`, etc.)
 - **Protected Routes**: Authentication check wrapper component for route protection
 - **RTL Support**: Full Arabic language support with right-to-left layout
+
+## Features Implemented
+
+### 1. Employee Management
+- Add/edit/delete employees with detailed information
+- Employee number, category, rank, hire date, confirmation date
+- Department assignment and role management
+- Gender and personal information tracking
+
+### 2. Department Management
+- Create and manage departments
+- Assign managers to departments
+- Track department assignments
+
+### 3. Leave Management
+- Multiple leave types (annual, sick, exceptional, compensatory, maternity, unpaid)
+- Leave balance tracking per year
+- Leave request submission and approval workflow
+- Leave history with balance display
+- Delete leave requests (admin-only after approval)
+
+### 4. Activity Logging
+- Comprehensive activity tracking for all major operations
+- Tracks user actions, entity types, and detailed descriptions
+- Error handling with try-catch to prevent operation failures
+
+### 5. Attendance Management
+- Daily attendance recording
+- Check-in/check-out times
+- Attendance status tracking (present, late, absent, on_leave)
+- Employee attendance queries
+
+### 6. Performance Reviews
+- Performance evaluation system
+- Rating system (1-5 scale)
+- Feedback and goals tracking
+- Reviewer tracking
+
+### 7. Announcements
+- Create and manage announcements
+- Priority levels (normal, high, urgent)
+- Target specific departments or all employees
+- Active/inactive announcement management
+
+### 8. Users Management
+- View all system users
+- Role assignment (admin/employee)
+- User activation/deactivation
+- Link users to employee records
+
+### 9. Social Grants Distribution
+- Select grant types (Eid al-Fitr, Eid al-Adha, school return)
+- Dynamic grant amounts (100 dinar for Eid, 60 for school return)
+- Comprehensive report with all employee details
+- Print-ready official header format
+
+### 10. Shift Scheduling System (NEW)
+- **Shifts Management**: Define work shifts (morning, afternoon, night) with start/end times
+- **Schedule Management**: Assign employees to shifts on specific dates
+- **Shift Swap Requests**: Employees can request to swap shifts with colleagues
+- **Swap Approval**: Recipients can approve or reject swap requests
+- **Schedule Views**: Filter by employee or department
 
 ## External Dependencies
 
@@ -84,3 +146,20 @@ Preferred communication style: Simple, everyday language.
 - `@tanstack/react-query`: Client-side data fetching
 - `zod`: Schema validation
 - `recharts`: Dashboard charts
+
+## Database Tables
+
+### Core Tables
+- **users**: Auth users linked from Replit
+- **departments**: Organization structure
+- **employees**: Employee records with full details
+- **shifts**: Work shift definitions (morning, evening, night)
+- **schedules**: Employee shift assignments by date
+
+### Activity & Logs
+- **activity_logs**: Complete audit trail of system actions
+- **leaves**: Leave requests and approvals
+- **attendance**: Daily attendance records
+- **performanceReviews**: Employee performance evaluations
+- **announcements**: System announcements
+- **shiftSwapRequests**: Employee shift swap requests
