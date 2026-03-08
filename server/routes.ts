@@ -513,10 +513,16 @@ export async function registerRoutes(
 
   app.post("/api/shifts", async (req, res) => {
     try {
-      const shift = await storage.createShift(req.body);
+      const { insertShiftSchema } = await import("@shared/schema");
+      const input = insertShiftSchema.parse(req.body);
+      const shift = await storage.createShift(input);
       res.status(201).json(shift);
     } catch (err) {
-      res.status(400).json({ message: "Failed to create shift" });
+      console.error("Shift creation error:", err);
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join('.') });
+      }
+      res.status(400).json({ message: "Failed to create shift", error: (err as any).message });
     }
   });
 

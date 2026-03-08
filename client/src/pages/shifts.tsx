@@ -38,13 +38,17 @@ export default function Shifts() {
         body: JSON.stringify(data),
         credentials: "include",
       });
-      if (!res.ok) throw new Error("Failed to create shift");
+      const responseData = await res.json();
+      if (!res.ok) {
+        throw new Error(responseData.message || "Failed to create shift");
+      }
       toast({ title: "نجح", description: "تم إضافة ورديّة جديدة" });
       setIsOpen(false);
       form.reset();
       window.location.reload();
     } catch (error) {
-      toast({ title: "خطأ", description: "فشل في إضافة الورديّة", variant: "destructive" });
+      const message = error instanceof Error ? error.message : "فشل في إضافة الورديّة";
+      toast({ title: "خطأ", description: message, variant: "destructive" });
     }
   };
 
