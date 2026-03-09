@@ -529,7 +529,7 @@ export async function registerRoutes(
   app.delete("/api/shifts/:id", async (req, res) => {
     try {
       const shiftId = Number(req.params.id);
-      await storage.updateShift(shiftId, { isActive: false });
+      await storage.deleteShift(shiftId);
       res.status(204).end();
     } catch (err) {
       console.error("Shift deletion error:", err);

@@ -377,6 +377,10 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  async deleteShift(id: number): Promise<void> {
+    await db.delete(shifts).where(eq(shifts.id, id));
+  }
+
   // Schedules
   async getSchedules(params?: { employeeId?: number; departmentId?: number; startDate?: Date; endDate?: Date }): Promise<(Schedule & { employee?: Employee; shift?: Shift })[]> {
     let query = db.select().from(schedules);
