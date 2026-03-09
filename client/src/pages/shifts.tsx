@@ -30,6 +30,22 @@ export default function Shifts() {
     },
   });
 
+  const handleDelete = async (id: number) => {
+    if (!confirm("هل أنت متأكد من حذف هذه الورديّة؟")) return;
+    try {
+      const res = await fetch(`/api/shifts/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to delete shift");
+      toast({ title: "تم الحذف", description: "تم حذف الورديّة بنجاح" });
+      window.location.reload();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "فشل في حذف الورديّة";
+      toast({ title: "خطأ", description: message, variant: "destructive" });
+    }
+  };
+
   const onSubmit = async (data: InsertShift) => {
     try {
       const res = await fetch("/api/shifts", {
@@ -156,7 +172,12 @@ export default function Shifts() {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-left">
-                          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="text-muted-foreground hover:text-destructive"
+                            onClick={() => handleDelete(shift.id)}
+                          >
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </TableCell>

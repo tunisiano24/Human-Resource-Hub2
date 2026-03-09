@@ -526,6 +526,17 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/shifts/:id", async (req, res) => {
+    try {
+      const shiftId = Number(req.params.id);
+      await storage.updateShift(shiftId, { isActive: false });
+      res.status(204).end();
+    } catch (err) {
+      console.error("Shift deletion error:", err);
+      res.status(400).json({ message: "Failed to delete shift", error: (err as any).message });
+    }
+  });
+
   // Schedules
   app.get("/api/schedules", async (req, res) => {
     const params = z.object({
