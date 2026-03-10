@@ -31,6 +31,7 @@ const navItems = [
   { label: "الحضور والانصراف", href: "/attendance", icon: Clock },
   { label: "تقييم الأداء", href: "/performance", icon: Award },
   { label: "الإجازات", href: "/leaves", icon: CalendarRange },
+  { label: "العطل الجارية", href: "/current-leaves", icon: Clock },
   { label: "الموافقة على الإجازات", href: "/leave-approval", icon: Check, isAdmin: true },
   { label: "سجل العطل", href: "/leave-history", icon: FileText },
   { label: "المستخدمين", href: "/users", icon: Users, isAdmin: true },

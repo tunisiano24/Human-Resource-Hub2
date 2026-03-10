@@ -13,6 +13,7 @@ import Attendance from "@/pages/attendance";
 import Performance from "@/pages/performance";
 import Announcements from "@/pages/announcements";
 import Leaves from "@/pages/leaves";
+import CurrentLeaves from "@/pages/current-leaves";
 import LeaveHistory from "@/pages/leave-history";
 import LeaveApproval from "@/pages/leave-approval";
 import SettingsPage from "@/pages/settings";
@@ -65,6 +66,9 @@ function Router() {
       </Route>
       <Route path="/leaves">
         <ProtectedRoute component={Leaves} />
+      </Route>
+      <Route path="/current-leaves">
+        <ProtectedRoute component={CurrentLeaves} />
       </Route>
       <Route path="/leave-approval">
         <ProtectedRoute component={LeaveApproval} />
