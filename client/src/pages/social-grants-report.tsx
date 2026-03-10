@@ -69,10 +69,10 @@ export default function SocialGrantsReport() {
                   <TableHead className="text-right whitespace-nowrap">الاسم و اللقب</TableHead>
                   <TableHead className="text-right whitespace-nowrap">الرتبة</TableHead>
                   <TableHead className="text-right whitespace-nowrap">تاريخ الانتداب</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">عيد الفطر (100)</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">عيد الأضحى (100)</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">العودة المدرسية (60)</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">الودادية (4)</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">عيد الفطر</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">عيد الأضحى</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">العودة المدرسية</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">الودادية</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -94,7 +94,7 @@ export default function SocialGrantsReport() {
                   );
                 })}
                 <TableRow className="bg-muted/30 font-bold print:bg-muted/30">
-                  <TableCell colSpan={5} className="text-left font-bold text-lg">المجموع (للعون الواحد):</TableCell>
+                  <TableCell colSpan={5} className="text-left font-bold text-lg">المجموع:</TableCell>
                   <TableCell colSpan={4} className="text-right text-lg">264.000</TableCell>
                 </TableRow>
                 <TableRow className="bg-primary/5 font-bold print:bg-primary/5">
