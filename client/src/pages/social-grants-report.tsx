@@ -47,21 +47,21 @@ export default function SocialGrantsReport() {
           </CardHeader>
           <CardContent className="p-0 overflow-x-auto">
             <div className="hidden print:block mb-8">
-              <div className="flex justify-between items-start mb-6">
+              <div className="flex justify-between items-start mb-6 flex-row-reverse">
                 <div className="text-right space-y-1">
-                  <p className="font-bold text-lg">الجمهورية التونسية</p>
-                  <p className="font-bold text-lg">وزارة الصحة</p>
-                  <p className="font-bold text-lg">المستشفى المحلي بالمكناسي</p>
+                  <p className="font-bold text-lg text-right">الجمهورية التونسية</p>
+                  <p className="font-bold text-lg text-right">وزارة الصحة</p>
+                  <p className="font-bold text-lg text-right">المستشفى المحلي بالمكناسي</p>
                 </div>
                 <div className="text-left">
-                  <p>المكناسي في: {new Date().toLocaleDateString('ar-TN')}</p>
+                  <p className="text-right">المكناسي في: {new Date().toLocaleDateString('ar-TN')}</p>
                 </div>
               </div>
               <div className="text-center mt-10">
-                <h1 className="text-2xl font-black underline underline-offset-8 decoration-2 text-right">الكشف الجملي للمنح الاجتماعية</h1>
+                <h1 className="text-2xl font-black underline underline-offset-8 decoration-2 text-center">الكشف الجملي للمنح الاجتماعية</h1>
               </div>
             </div>
-            <Table>
+            <Table dir="rtl">
               <TableHeader>
                 <TableRow className="bg-muted/50 print:bg-muted/50">
                   <TableHead className="text-right whitespace-nowrap">ع/ر</TableHead>
@@ -94,11 +94,11 @@ export default function SocialGrantsReport() {
                   );
                 })}
                 <TableRow className="bg-muted/30 font-bold print:bg-muted/30">
-                  <TableCell colSpan={5} className="text-left font-bold text-lg">المجموع:</TableCell>
+                  <TableCell colSpan={5} className="text-right font-bold text-lg">المجموع:</TableCell>
                   <TableCell colSpan={4} className="text-right text-lg">264.000</TableCell>
                 </TableRow>
                 <TableRow className="bg-primary/5 font-bold print:bg-primary/5">
-                  <TableCell colSpan={5} className="text-left font-bold text-xl">المجموع الجملي للمنح:</TableCell>
+                  <TableCell colSpan={5} className="text-right font-bold text-xl">المجموع الجملي للمنح:</TableCell>
                   <TableCell colSpan={4} className="text-right text-xl text-primary">
                     {((employees?.length || 0) * 264).toLocaleString('en-US', { minimumFractionDigits: 3 })}
                   </TableCell>
