@@ -31,12 +31,15 @@ export default function PerformancePage() {
     queryKey: ["/api/performance"],
   });
 
+  const { data: authUser } = useQuery<any>({ queryKey: ["/api/auth/user"] });
+  const currentEmployee = employees?.find(e => e.userId === authUser?.id);
+
   const form = useForm({
     resolver: zodResolver(insertPerformanceReviewSchema),
     defaultValues: {
       employeeId: 0,
-      reviewerId: 1, // Mocking reviewer for now
-      rating: 5,
+      reviewerId: 0,
+      rating: 3,
       feedback: "",
       goals: "",
       periodStart: new Date(),
@@ -54,6 +57,9 @@ export default function PerformancePage() {
       setOpen(false);
       form.reset();
       toast({ title: "تم إضافة التقييم بنجاح" });
+    },
+    onError: (err: any) => {
+      toast({ title: "خطأ في الحفظ", description: err.message || "فشل في حفظ التقييم", variant: "destructive" });
     },
   });
 
@@ -77,14 +83,24 @@ export default function PerformancePage() {
               <DialogTitle className="text-right">نموذج تقييم جديد</DialogTitle>
             </DialogHeader>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit((v) => mutation.mutate(v))} className="space-y-4">
+              <form onSubmit={form.handleSubmit((v) => {
+                if (!v.employeeId || v.employeeId === 0) {
+                  toast({ title: "خطأ", description: "يرجى اختيار الموظف المُقيَّم", variant: "destructive" });
+                  return;
+                }
+                if (!v.reviewerId || v.reviewerId === 0) {
+                  toast({ title: "خطأ", description: "يرجى اختيار الموظف المُقيِّم", variant: "destructive" });
+                  return;
+                }
+                mutation.mutate(v);
+              })} className="space-y-4">
                 <FormField
                   control={form.control}
                   name="employeeId"
                   render={({ field }) => (
                     <FormItem className="text-right">
-                      <FormLabel>الموظف</FormLabel>
-                      <Select onValueChange={(v) => field.onChange(parseInt(v))} defaultValue={field.value.toString()}>
+                      <FormLabel>الموظف المُقيَّم</FormLabel>
+                      <Select onValueChange={(v) => field.onChange(parseInt(v))}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="اختر الموظف" />
@@ -98,6 +114,35 @@ export default function PerformancePage() {
                           ))}
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="reviewerId"
+                  render={({ field }) => (
+                    <FormItem className="text-right">
+                      <FormLabel>الموظف المُقيِّم</FormLabel>
+                      <Select
+                        onValueChange={(v) => field.onChange(parseInt(v))}
+                        defaultValue={currentEmployee ? currentEmployee.id.toString() : undefined}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="اختر المُقيِّم" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {employees?.map(e => (
+                            <SelectItem key={e.id} value={e.id.toString()}>
+                              {e.firstName} {e.lastName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -112,6 +157,7 @@ export default function PerformancePage() {
                         <FormControl>
                           <Input type="date" {...field} value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : field.value} />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -124,6 +170,7 @@ export default function PerformancePage() {
                         <FormControl>
                           <Input type="date" {...field} value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : field.value} />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -135,9 +182,21 @@ export default function PerformancePage() {
                   render={({ field }) => (
                     <FormItem className="text-right">
                       <FormLabel>التقييم (1-5)</FormLabel>
-                      <FormControl>
-                        <Input type="number" min="1" max="5" {...field} onChange={e => field.onChange(parseInt(e.target.value))} />
-                      </FormControl>
+                      <Select onValueChange={(v) => field.onChange(parseInt(v))} defaultValue={field.value?.toString()}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="اختر التقييم" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="1">1 - ضعيف</SelectItem>
+                          <SelectItem value="2">2 - مقبول</SelectItem>
+                          <SelectItem value="3">3 - جيد</SelectItem>
+                          <SelectItem value="4">4 - جيد جداً</SelectItem>
+                          <SelectItem value="5">5 - ممتاز</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -149,7 +208,21 @@ export default function PerformancePage() {
                     <FormItem className="text-right">
                       <FormLabel>الملاحظات</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="اكتب ملاحظاتك هنا..." {...field} />
+                        <Textarea placeholder="اكتب ملاحظاتك هنا..." {...field} value={field.value ?? ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="goals"
+                  render={({ field }) => (
+                    <FormItem className="text-right">
+                      <FormLabel>الأهداف المستقبلية</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="اكتب الأهداف هنا..." {...field} value={field.value ?? ""} />
                       </FormControl>
                     </FormItem>
                   )}
