@@ -108,7 +108,10 @@ export default function PerformancePage() {
                   render={({ field }) => (
                     <FormItem className="text-right">
                       <FormLabel>الموظف المُقيَّم</FormLabel>
-                      <Select onValueChange={(v) => field.onChange(parseInt(v))}>
+                      <Select
+                        value={field.value && field.value !== 0 ? field.value.toString() : ""}
+                        onValueChange={(v) => field.onChange(parseInt(v))}
+                      >
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="اختر الموظف" />
@@ -134,8 +137,8 @@ export default function PerformancePage() {
                     <FormItem className="text-right">
                       <FormLabel>الموظف المُقيِّم</FormLabel>
                       <Select
+                        value={field.value && field.value !== 0 ? field.value.toString() : ""}
                         onValueChange={(v) => field.onChange(parseInt(v))}
-                        defaultValue={currentEmployee ? currentEmployee.id.toString() : undefined}
                       >
                         <FormControl>
                           <SelectTrigger>
@@ -190,7 +193,10 @@ export default function PerformancePage() {
                   render={({ field }) => (
                     <FormItem className="text-right">
                       <FormLabel>التقييم (1-5)</FormLabel>
-                      <Select onValueChange={(v) => field.onChange(parseInt(v))} defaultValue={field.value?.toString()}>
+                      <Select
+                        value={field.value?.toString()}
+                        onValueChange={(v) => field.onChange(parseInt(v))}
+                      >
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="اختر التقييم" />
