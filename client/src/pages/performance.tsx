@@ -39,6 +39,7 @@ export default function PerformancePage() {
     defaultValues: {
       employeeId: 0,
       reviewerId: 0,
+      reviewDate: new Date(),
       rating: 3,
       feedback: "",
       goals: "",
@@ -83,17 +84,24 @@ export default function PerformancePage() {
               <DialogTitle className="text-right">نموذج تقييم جديد</DialogTitle>
             </DialogHeader>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit((v) => {
-                if (!v.employeeId || v.employeeId === 0) {
-                  toast({ title: "خطأ", description: "يرجى اختيار الموظف المُقيَّم", variant: "destructive" });
-                  return;
+              <form onSubmit={form.handleSubmit(
+                (v) => {
+                  if (!v.employeeId || v.employeeId === 0) {
+                    toast({ title: "خطأ", description: "يرجى اختيار الموظف المُقيَّم", variant: "destructive" });
+                    return;
+                  }
+                  if (!v.reviewerId || v.reviewerId === 0) {
+                    toast({ title: "خطأ", description: "يرجى اختيار الموظف المُقيِّم", variant: "destructive" });
+                    return;
+                  }
+                  mutation.mutate({ ...v, reviewDate: new Date() });
+                },
+                (errors) => {
+                  const firstError = Object.values(errors)[0];
+                  const msg = firstError?.message as string || "يرجى التحقق من البيانات المُدخلة";
+                  toast({ title: "خطأ في التحقق", description: msg, variant: "destructive" });
                 }
-                if (!v.reviewerId || v.reviewerId === 0) {
-                  toast({ title: "خطأ", description: "يرجى اختيار الموظف المُقيِّم", variant: "destructive" });
-                  return;
-                }
-                mutation.mutate(v);
-              })} className="space-y-4">
+              )} className="space-y-4">
                 <FormField
                   control={form.control}
                   name="employeeId"
