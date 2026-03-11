@@ -75,6 +75,7 @@ export interface IStorage {
 
   // Users
   getUsers(): Promise<User[]>;
+  createUser(user: Partial<User>): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User>;
   deleteUser(id: string): Promise<void>;
 
@@ -327,6 +328,11 @@ export class DatabaseStorage implements IStorage {
   // Users
   async getUsers(): Promise<User[]> {
     return await db.select().from(users);
+  }
+
+  async createUser(user: Partial<User>): Promise<User> {
+    const [created] = await db.insert(users).values(user as any).returning();
+    return created;
   }
 
   async updateUser(id: string, updates: Partial<User>): Promise<User> {

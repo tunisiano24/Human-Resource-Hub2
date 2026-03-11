@@ -24,6 +24,7 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
   role: varchar("role").default("employee").notNull(),
+  passwordHash: varchar("password_hash"),
 });
 
 export type UpsertUser = typeof users.$inferInsert;

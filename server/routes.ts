@@ -468,8 +468,47 @@ export async function registerRoutes(
     res.json(users);
   });
 
+  app.post("/api/users", async (req, res) => {
+    try {
+      const { firstName, lastName, email, role, password } = req.body;
+      if (!firstName || !email) {
+        return res.status(400).json({ message: "الاسم والبريد الإلكتروني مطلوبان" });
+      }
+      const bcrypt = await import("bcrypt");
+      const passwordHash = password ? await bcrypt.hash(password, 10) : null;
+      const newUser = await storage.createUser({
+        firstName,
+        lastName,
+        email,
+        role: role || "employee",
+        ...(passwordHash ? { passwordHash } : {}),
+      });
+      try {
+        await storage.createActivityLog({
+          userId: (req as any).session?.user?.id || (req.user as any)?.id,
+          action: "إضافة مستخدم",
+          entityType: "user",
+          entityId: newUser.id,
+          details: `تم إضافة مستخدم جديد: ${newUser.firstName} ${newUser.lastName}`
+        });
+      } catch (logErr) {
+        console.error("Failed to create activity log:", logErr);
+      }
+      res.status(201).json(newUser);
+    } catch (err: any) {
+      console.error("User creation error:", err);
+      res.status(400).json({ message: err.message || "فشل في إضافة المستخدم" });
+    }
+  });
+
   app.patch("/api/users/:id", async (req, res) => {
-    const updated = await storage.updateUser(req.params.id, req.body);
+    const { password, ...rest } = req.body;
+    let updateData: any = { ...rest };
+    if (password && password.trim() !== "") {
+      const bcrypt = await import("bcrypt");
+      updateData.passwordHash = await bcrypt.hash(password, 10);
+    }
+    const updated = await storage.updateUser(req.params.id, updateData);
     
     try {
       await storage.createActivityLog({

@@ -117,13 +117,14 @@ export default function UsersPage() {
 
 function UserDialog({ user }: { user?: UserType }) {
   const [open, setOpen] = useState(false);
+  const [role, setRole] = useState(user?.role || "employee");
   const { toast } = useToast();
   
   const mutation = useMutation({
     mutationFn: async (data: any) => {
       const method = user ? "PATCH" : "POST";
       const url = user ? `/api/users/${user.id}` : "/api/users";
-      await apiRequest(method, url, data);
+      return await apiRequest(method, url, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
@@ -133,12 +134,16 @@ function UserDialog({ user }: { user?: UserType }) {
       });
       setOpen(false);
     },
+    onError: (err: any) => {
+      toast({ title: "خطأ", description: err.message || "فشلت العملية", variant: "destructive" });
+    },
   });
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
+    const data: any = Object.fromEntries(formData.entries());
+    data.role = role;
     mutation.mutate(data);
   };
 
@@ -164,20 +169,32 @@ function UserDialog({ user }: { user?: UserType }) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>الاسم الأول</Label>
-              <Input name="firstName" defaultValue={user?.firstName || ""} required />
+              <Input name="firstName" defaultValue={user?.firstName || ""} required className="text-right" />
             </div>
             <div className="space-y-2">
               <Label>اللقب</Label>
-              <Input name="lastName" defaultValue={user?.lastName || ""} required />
+              <Input name="lastName" defaultValue={user?.lastName || ""} className="text-right" />
             </div>
           </div>
           <div className="space-y-2">
             <Label>البريد الإلكتروني</Label>
-            <Input name="email" type="email" defaultValue={user?.email || ""} required />
+            <Input name="email" type="email" defaultValue={user?.email || ""} required className="text-right" />
           </div>
+          {!user && (
+            <div className="space-y-2">
+              <Label>كلمة المرور</Label>
+              <Input name="password" type="password" required className="text-right" placeholder="أدخل كلمة مرور للمستخدم" />
+            </div>
+          )}
+          {user && (
+            <div className="space-y-2">
+              <Label>كلمة المرور الجديدة (اتركها فارغة إن لم تغيرها)</Label>
+              <Input name="password" type="password" className="text-right" placeholder="اتركها فارغة لعدم التغيير" />
+            </div>
+          )}
           <div className="space-y-2">
             <Label>الدور</Label>
-            <Select name="role" defaultValue={user?.role || "employee"}>
+            <Select value={role} onValueChange={setRole}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
